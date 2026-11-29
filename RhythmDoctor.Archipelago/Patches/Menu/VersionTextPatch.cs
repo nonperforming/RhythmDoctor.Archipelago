@@ -10,7 +10,10 @@ internal static class VersionTextPatch
   [HarmonyPostfix]
   private static void AppendClientVersionPatch(RDVersionText __instance)
   {
-    string text = __instance.text.text += " / Archipelago v" + MyPluginInfo.PLUGIN_VERSION;
+    string text = __instance.text.text +=
+      " / Archipelago v"
+      + MyPluginInfo.PLUGIN_VERSION
+      + (string.IsNullOrEmpty(Plugin.SUBVERSION) ? "" : '-' + Plugin.SUBVERSION);
 
 #if DEBUG
     text += "D";

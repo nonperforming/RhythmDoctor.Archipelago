@@ -8,6 +8,8 @@ namespace RhythmDoctor.Archipelago;
 [BepInProcess("Rhythm Doctor.exe")]
 public class Plugin : BaseUnityPlugin
 {
+  public const string? SUBVERSION = "pre2";
+
   // ReSharper disable NullableWarningSuppressionIsUsed
   internal static StoryClient StoryClient = null!;
   internal static new ManualLogSource Logger = null!;
