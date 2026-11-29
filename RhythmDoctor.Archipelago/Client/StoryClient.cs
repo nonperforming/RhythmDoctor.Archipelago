@@ -12,9 +12,9 @@ internal sealed class StoryClient : IDisposable, IAsyncDisposable
 
   // Components
   internal ItemProcessorClientComponent[] ItemProcessorComponents { get; private set; } =
-  [new StoryLevelItemProcessorClientComponent(), new TrapItemProcessorClientComponent()];
+  [new StoryLevelItemProcessorClientComponent()];
 
-  internal ArchipelagoModifierManagerClientComponent? ModifierManagerComponent { get; private set; } = new();
+  internal ArchipelagoModifierManagerClientComponent? ModifierManagerComponent { get; private set; } = null;
   internal DeathLinkClientComponent? DeathLinkComponent { get; private set; }
   internal ReplicationClientComponent? ReplicationComponent { get; private set; }
 
@@ -149,8 +149,8 @@ internal sealed class StoryClient : IDisposable, IAsyncDisposable
       DeathLinkComponent = new DeathLinkClientComponent();
     }
 
-    ItemProcessorComponents = [new StoryLevelItemProcessorClientComponent(), new TrapItemProcessorClientComponent()];
-    ModifierManagerComponent = new ArchipelagoModifierManagerClientComponent();
+    ItemProcessorComponents = [new StoryLevelItemProcessorClientComponent()];
+    ModifierManagerComponent = null;
 
     // Wait for all components to enable.
     await Task.WhenAll(ClientComponents.Select(__component => __component.Enable(this, Session)).ToArray());

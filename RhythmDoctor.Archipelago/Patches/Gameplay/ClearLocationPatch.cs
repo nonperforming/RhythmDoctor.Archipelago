@@ -200,8 +200,8 @@ internal static class ClearStoryLocationPatch
   [HarmonyPostfix]
   private static void MiracleDefibrillatorClearLocationPatch(Level_Montage __instance)
   {
-    bool hasScrambledCharacter = Plugin.StoryClient.ModifierManagerComponent.IsTrapActive(ScrambleCharactersTrap.UID);
-
+    bool hasScrambledCharacter = false;
+    
     // We need to calculate the level's rank manually...
     int rank;
     if (!__instance.missedOnce)
@@ -242,13 +242,11 @@ internal static class ClearStoryLocationPatch
       if (!ids.Any())
       {
         __instance.game.statusText.SetStatusText(RDString.Get("archipelago.rankscreen.nothing"));
-        Plugin.StoryClient.ModifierManagerComponent?.ReturnActiveModifiersToQueue();
         return;
       }
       else if (newLocations.Length == 0)
       {
         __instance.game.statusText.SetStatusText(RDString.Get("archipelago.rankscreen.nothingNew"));
-        Plugin.StoryClient.ModifierManagerComponent?.ReturnActiveModifiersToQueue();
         return;
       }
 
@@ -278,7 +276,6 @@ internal static class ClearStoryLocationPatch
 #endif
     if (bossLevelFailed)
     {
-      Plugin.StoryClient.ModifierManagerComponent.ReturnActiveModifiersToQueue();
       return [];
     }
 
@@ -338,11 +335,9 @@ internal static class ClearStoryLocationPatch
       JustSentLocations = ids.Where(id => !Plugin.StoryClient.Session.Locations.AllLocationsChecked.Contains(id))
         .ToArray();
       Task.Run(() => Plugin.StoryClient.Session.Locations.CompleteLocationChecksAsync(ids.ToArray()));
-      Plugin.StoryClient.ModifierManagerComponent.ClearAllActiveModifiers();
     }
     else
     {
-      Plugin.StoryClient.ModifierManagerComponent.ReturnActiveModifiersToQueue();
     }
 
     return ids;
@@ -378,7 +373,6 @@ internal static class ClearStoryLocationPatch
     if (!Enum.TryParse(scnGame.internalIdentifier, out Level level))
     {
       Plugin.Logger.LogError($"Couldn't find Level. Level identifier: {scnGame.internalIdentifier}");
-      Plugin.StoryClient.ModifierManagerComponent.ReturnActiveModifiersToQueue();
       throw new ArgumentOutOfRangeException($"Couldn't find level {scnGame.internalIdentifier}");
     }
 
