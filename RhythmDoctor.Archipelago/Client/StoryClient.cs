@@ -11,10 +11,10 @@ internal sealed class StoryClient : IDisposable, IAsyncDisposable
   internal LoginInformation LoginInformation { get; private set; }
 
   // Components
-  internal ItemProcessorClientComponent[] ItemProcessorComponents { get; private set; } =
-  [new StoryLevelItemProcessorClientComponent(), new TrapItemProcessorClientComponent()];
+  internal ItemProcessorClientComponent[] ItemProcessorComponents { get; private set; } = null!;
+  internal TrapItemProcessorClientComponent TrapItemProcessorComponent { get; private set; } = null!;
 
-  internal ArchipelagoModifierManagerClientComponent? ModifierManagerComponent { get; private set; } = new();
+  internal ArchipelagoModifierManagerClientComponent? ModifierManagerComponent { get; private set; }
   internal DeathLinkClientComponent? DeathLinkComponent { get; private set; }
   internal ReplicationClientComponent? ReplicationComponent { get; private set; }
 
@@ -149,7 +149,8 @@ internal sealed class StoryClient : IDisposable, IAsyncDisposable
       DeathLinkComponent = new DeathLinkClientComponent();
     }
 
-    ItemProcessorComponents = [new StoryLevelItemProcessorClientComponent(), new TrapItemProcessorClientComponent()];
+    TrapItemProcessorComponent = new TrapItemProcessorClientComponent();
+    ItemProcessorComponents = [new StoryLevelItemProcessorClientComponent(), TrapItemProcessorComponent];
     ModifierManagerComponent = new ArchipelagoModifierManagerClientComponent();
 
     // Wait for all components to enable.

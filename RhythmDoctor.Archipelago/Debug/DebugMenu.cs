@@ -113,23 +113,35 @@ public class DebugMenu : MonoBehaviour
         }
 
         StoryClient cl = Plugin.StoryClient;
+        TrapItemProcessorClientComponent? trapProcessor =
+          cl.ItemProcessorComponents.First(
+            (itemProcessor) => itemProcessor.GetType() == typeof(TrapItemProcessorClientComponent)
+          ) as TrapItemProcessorClientComponent;
         // technically not the correct type but makes it super easy to copy-paste
         // I hope your resolution is at least 1920x1080...
         // csharpier-ignore-start
         GUI.TextArea(
           new Rect(30, 30, 1800, 870),
           $"""
-          Type: {cl.GetType().AssemblyQualifiedName}
+          Client: {cl.GetType().AssemblyQualifiedName} ({cl.LoginInformation.Mode})
           State: {cl.State}
           Login Information: {cl.LoginInformation}
           Slot Data: {cl.Slot}
+          ---
           Components: {cl.ClientComponents.Select(__component => __component.GetType().AssemblyQualifiedName).Join()}
-          DeathLink Component?: {cl.DeathLinkComponent is null}
+          DeathLink Component?: {cl.DeathLinkComponent is not null}
+          Trap item processor?: {trapProcessor is not null}
+          ---
+          Prior trap clear local: {string.Join('\n', trapProcessor?._localTrapClearCache)}
+          Prior trap clear remote: {string.Join('\n', trapProcessor?._remoteTrapClearCache)}
+          ---
           Modifiers (Queue): {cl.ModifierManagerComponent?._modifierQueue.Join()}
           Modifiers (Chosen): {cl.ModifierManagerComponent?._chosenModifiers.Select(__modifier => __modifier.Uid).Join()}
+          Modifiers (Compatible): {cl.ModifierManagerComponent?._compatibleModifiers.Select(__modifier => __modifier.Uid).Join()}
           Modifiers (Preview): {cl.ModifierManagerComponent?._previewModifiers.Select(__modifier => __modifier.Uid).Join()}
           Modifiers (Active): {cl.ModifierManagerComponent?._activeModifiers.Select(__modifier => __modifier.Uid).Join()}
           Modifiers (idx pairs): {cl.ModifierManagerComponent?._modifierAndIndexPairs.Join()}
+          Modifiers (mod->str): {cl.ModifierManagerComponent?._modifierToStrength.Select((pair) => $"{pair.Key.Uid}->{pair.Value}").Join()}
           """);
         // csharpier-ignore-end
         break;

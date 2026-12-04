@@ -16,7 +16,7 @@ internal class StoryLevelItemProcessorClientComponent : ItemProcessorClientCompo
       return false; // Not a level.
 
     // Try to find if this level was cleared beforehand.
-    if (!Bindings.LevelToStage.TryGetValue(level, out BaseStage stage))
+    if (!Bindings.LevelToStage.TryGetValue(level, out BaseStage? stage) && level != Level.RhythmWeightlifter)
     {
       Plugin.Logger.LogWarning(
         $"[{nameof(StoryLevelItemProcessorClientComponent)}] Level {level} was found but couldn't find related Stage."
@@ -26,41 +26,9 @@ internal class StoryLevelItemProcessorClientComponent : ItemProcessorClientCompo
       return true;
     }
 
-    if (level == Level.RhythmWeightlifter)
-    {
-      // TODO: set level rank for each of the 12 stages to cleared
-      Plugin.Logger.LogInfo($"[{nameof(StoryLevelItemProcessorClientComponent)}] Handling Rhythm Weightlifter");
-
-      // Rhythm Weightlifter is a special case in that it has 12 stages inside its level.
-      // As the stages can only be played sequentially, and we don't have any specific Rank locations,
-      //  we can take a shortcut and just set the last level unlocked to the number of
-      //  Weightlifter locations we have cleared.
-      int stagesCleared = _session.Locations.AllLocationsChecked.Count(locationId =>
-        Bindings.RhythmWeightlifterStageToLocationID.Contains(locationId)
-      );
-
-      if (stagesCleared == 0)
-      {
-        // We haven't cleared any stages yet.
-        Plugin.Logger.LogInfo(
-          $"[{nameof(StoryLevelItemProcessorClientComponent)}] Couldn't find any Rhythm Weightlifter locations"
-        );
-      }
-      else
-      {
-        Plugin.Logger.LogInfo(
-          $"[{nameof(StoryLevelItemProcessorClientComponent)}] Unlocking Rhythm Weightlifter stages up to stage {stagesCleared}"
-        );
-        Persistence.SetRhythmWeightlifterLastLevelUnlocked(stagesCleared);
-      }
-    }
-    else
-    {
-      // Normal level
-      SetLevelBestRank(level, stage);
-      Plugin.Logger.LogInfo($"[{nameof(StoryLevelItemProcessorClientComponent)}] Handled standard level");
-    }
-
+    // Normal level
+    SetLevelBestRank(level, stage);
+    Plugin.Logger.LogInfo($"[{nameof(StoryLevelItemProcessorClientComponent)}] Handled level initial");
     return true;
   }
 
@@ -80,9 +48,48 @@ internal class StoryLevelItemProcessorClientComponent : ItemProcessorClientCompo
   // TODO: could be optimized heavily, prevent iterating over ALL locations sent many many times.
   //       When Enabled, get the top rank for each level and cache it.
   //       Then retrieve it here.
-  internal static void SetLevelBestRank(Level level, BaseStage stage)
+  internal void SetLevelBestRank(Level level, BaseStage? stage = null)
   {
-    Plugin.Logger.LogInfo($"[{nameof(StoryLevelItemProcessorClientComponent)}] Handling level");
+    if (level == Level.RhythmWeightlifter)
+    {
+      Plugin.Logger.LogInfo($"[{nameof(StoryLevelItemProcessorClientComponent)}] Handling Rhythm Weightlifter");
+      // TODO: set level rank for each of the 12 stages to cleared
+      //   Plugin.Logger.LogInfo($"[{nameof(StoryLevelItemProcessorClientComponent)}] Handling Rhythm Weightlifter");
+
+      // Rhythm Weightlifter is a special case in that it has 12 stages inside its level.
+      // As the stages can only be played sequentially, and we don't have any specific Rank locations,
+      //  we can take a shortcut and just set the last level unlocked to the number of
+      //  Weightlifter locations we have cleared.
+      for (int i = _session.Locations.AllLocationsChecked.Count; i >= 0; i--)
+      {
+        long locationId = _session.Locations.AllLocationsChecked[i];
+
+        // check this is Weightlifter location
+        int weightlifterStagesCleared = Bindings.RhythmWeightlifterStageToLocationID.IndexOf(locationId) + 1;
+        if (weightlifterStagesCleared == 0)
+          continue;
+
+        Plugin.Logger.LogInfo(
+          $"[{nameof(StoryLevelItemProcessorClientComponent)}] Unlocking Rhythm Weightlifter stages up to stage {weightlifterStagesCleared}"
+        );
+        Persistence.SetRhythmWeightlifterLastLevelUnlocked(weightlifterStagesCleared);
+        return;
+      }
+
+      // nothing cleared.
+      Plugin.Logger.LogInfo(
+        $"[{nameof(StoryLevelItemProcessorClientComponent)}] Couldn't find any Rhythm Weightlifter locations"
+      );
+      return;
+    }
+
+    if (stage is null)
+    {
+      Plugin.Logger.LogError($"Can't clear past {level} locations with null stage");
+      return;
+    }
+
+    Plugin.Logger.LogInfo($"[{nameof(StoryLevelItemProcessorClientComponent)}] Handling standard level");
     (Rank, long)[] stageLocationIds;
 
     switch (stage)

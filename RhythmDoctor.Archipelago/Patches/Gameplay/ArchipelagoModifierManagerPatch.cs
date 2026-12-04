@@ -13,7 +13,7 @@ internal static class ArchipelagoModifierManagerPatch
       return;
 
     Level level = selectableCharacter.levels[__instance.currentDifficulty];
-    Plugin.StoryClient.ModifierManagerComponent!.PushAndApplyCompatibleTrapsInQueue(level);
+    Plugin.StoryClient.ModifierManagerComponent!.ApplyQueueTrapsToPreview(level);
   }
 
   [HarmonyPatch(typeof(HeartMonitor), nameof(HeartMonitor.Show))]
@@ -78,11 +78,11 @@ internal static class ArchipelagoModifierManagerPatch
       // hovering over any level, we need to check the levelToGo.
       Level level = RDUtils.ParseEnum(levelToGo, Level.None);
       // ReSharper disable once NullableWarningSuppressionIsUsed
-      Plugin.StoryClient.ModifierManagerComponent!.PushAndApplyCompatibleTrapsInQueue(level);
+      Plugin.StoryClient.ModifierManagerComponent!.ApplyQueueTrapsToPreview(level);
     }
 
     // ReSharper disable once NullableWarningSuppressionIsUsed
-    Plugin.StoryClient.ModifierManagerComponent!.PromotePreviewModifiers();
+    Plugin.StoryClient.ModifierManagerComponent!.PromotePreviewModifiersToActive();
   }
 
   [HarmonyPatch(typeof(scnBase), nameof(scnBase.GoToLevel))]
@@ -95,8 +95,8 @@ internal static class ArchipelagoModifierManagerPatch
     if (level == Level.Montage2)
     {
       Plugin.Logger.LogWarning($"[{nameof(ArchipelagoModifierManagerPatch)}] Applying traps for {level} immediately");
-      Plugin.StoryClient.ModifierManagerComponent!.PushAndApplyCompatibleTrapsInQueue(level);
-      Plugin.StoryClient.ModifierManagerComponent!.PromotePreviewModifiers();
+      Plugin.StoryClient.ModifierManagerComponent!.ApplyQueueTrapsToPreview(level);
+      Plugin.StoryClient.ModifierManagerComponent!.PromotePreviewModifiersToActive();
     }
   }
 

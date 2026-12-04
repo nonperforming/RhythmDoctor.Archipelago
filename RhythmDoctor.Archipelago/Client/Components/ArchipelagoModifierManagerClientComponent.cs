@@ -92,10 +92,17 @@ internal sealed class ArchipelagoModifierManagerClientComponent
     TryApplyModifiers(_modifierQueue);
   }
 
-  internal void PushAndApplyCompatibleTrapsInQueue(Level level)
+  internal void ApplyQueueTrapsToPreview(Level level)
   {
     PushCompatibleInQueueToChosenModifiers(level);
-    TryApplyChosenModifiersForLevel(level);
+    PromoteChosenModifiersToCompatible(level);
+    PromoteCompatibleModifiersToPreview();
+  }
+
+  public override void ClearAllCompatibleModifiers()
+  {
+    base.ClearAllCompatibleModifiers();
+    _modifierAndIndexPairs.Clear();
   }
 
   public override void ClearAllChosenModifiers()
@@ -116,10 +123,22 @@ internal sealed class ArchipelagoModifierManagerClientComponent
     _modifierAndIndexPairs.Clear();
   }
 
+  internal void ClearAllActiveModifiersAndUpdateRemoteModifierClears()
+  {
+    Plugin.Logger.LogInfo(
+      $"[{nameof(ArchipelagoModifierManagerClientComponent)}] Updating remote modifier clear cache..."
+    );
+    // have to clone otherwise by the time this fires _activeModifiers will be empty...
+    IEnumerable<IModifier> currentlyActiveTraps = _activeModifiers.ToList();
+    Task.Run(() => Plugin.StoryClient.TrapItemProcessorComponent.UpdateRemoteModifierClears(currentlyActiveTraps));
+    ClearAllActiveModifiers();
+  }
+
   private void ReturnTrapIndexToQueue()
   {
     // We iterate in reverse because _trapAndIndexPairs is guaranteed to be ordered from the
-    //  lowest index to the highest index, so we don't have to manipulate the index this way.
+    //  lowest index to the highest index, so we don't have to manipulate the index this way,
+    //  !! assuming that traps are added back in order (first to last item) !!
     for (int i = _modifierAndIndexPairs.Count - 1; i >= 0; i--)
     {
       (int index, string uid) = _modifierAndIndexPairs[i];
@@ -143,6 +162,8 @@ internal sealed class ArchipelagoModifierManagerClientComponent
   private void ReturnPreviewModifiersToQueue()
   {
     ReturnTrapIndexToQueue();
+    ClearAllChosenModifiers();
+    ClearAllCompatibleModifiers();
     ClearAllPreviewModifiers();
   }
 
@@ -158,7 +179,7 @@ internal sealed class ArchipelagoModifierManagerClientComponent
       throw new ArgumentException($"Trap must be {nameof(IArchipelagoModifier)}.");
 
     // Find the maximum scale we can get for each trap...
-    // At this point the trap's in _previewModifiers.
+    // At this point the trap's in _compatibleModifiers.
 
     List<int> matchIndexes = _modifierQueue
       .Select((otherUid, i) => otherUid == modifier.Uid ? i : -1)
@@ -181,6 +202,9 @@ internal sealed class ArchipelagoModifierManagerClientComponent
       }
 
       int indexToRemove = matchIndexes[i - _stickyActivatedCount];
+      // FIXME: this is a terrible place to put this.
+      //        it has already caused bugs relating to order and
+      //        traps not returning properly
       _modifierAndIndexPairs.Add((indexToRemove, modifier.Uid));
       _modifierQueue.RemoveAt(indexToRemove);
     }

@@ -90,7 +90,7 @@ internal static class ClearStoryLocationPatch
 
   [HarmonyPatch(typeof(Rankscreen), nameof(Rankscreen.ShowAndSaveRank))]
   [HarmonyPostfix]
-  private static void AttemptUnlockBossPatch(bool bossLevelFailed, bool onlySavePersistence, Rankscreen __instance)
+  private static void AttemptUnlockBossPatch()
   {
     UnlockItemPatch.TryUnlockBossSong(Bindings.LevelToAct[GetCurrentLevel()]);
   }
@@ -258,6 +258,7 @@ internal static class ClearStoryLocationPatch
         duration: 10f,
         useUnscaledTime: true
       );
+      Plugin.StoryClient.ModifierManagerComponent.ClearAllActiveModifiersAndUpdateRemoteModifierClears();
     }
 
     if (hasScrambledCharacter)
@@ -335,10 +336,13 @@ internal static class ClearStoryLocationPatch
     bool clearedNewLocation = ids.Any(id => !Plugin.StoryClient.Session.Locations.AllLocationsChecked.Contains(id));
     if (clearedNewLocation)
     {
+      Plugin.Logger.LogInfo(
+        $"[{nameof(CustomClearLocationPatch)}] Cleared new locations! Updating cleared modifiers and sending checks ({ids.Join()})..."
+      );
       JustSentLocations = ids.Where(id => !Plugin.StoryClient.Session.Locations.AllLocationsChecked.Contains(id))
         .ToArray();
       Task.Run(() => Plugin.StoryClient.Session.Locations.CompleteLocationChecksAsync(ids.ToArray()));
-      Plugin.StoryClient.ModifierManagerComponent.ClearAllActiveModifiers();
+      Plugin.StoryClient.ModifierManagerComponent.ClearAllActiveModifiersAndUpdateRemoteModifierClears();
     }
     else
     {

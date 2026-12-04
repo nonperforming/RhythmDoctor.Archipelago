@@ -450,7 +450,11 @@ internal static class UnlockItemPatch
       {
         if (initial)
         {
-          StoryLevelItemProcessorClientComponent.SetLevelBestRank(levelBoss, Bindings.LevelToStage[levelBoss]);
+          // FIXME: this is stupid. sorry, couldn't be bothered to fix properly!
+          StoryLevelItemProcessorClientComponent levelItemProcessor =
+            Plugin.StoryClient.ItemProcessorComponents[0] as StoryLevelItemProcessorClientComponent
+            ?? throw new InvalidOperationException();
+          levelItemProcessor.SetLevelBestRank(levelBoss, Bindings.LevelToStage[levelBoss]);
         }
         else
         {

@@ -10,37 +10,7 @@ internal sealed class StoryReplicationClientComponent : ReplicationClientCompone
   {
     static async Task InitializeSync(ArchipelagoSession session)
     {
-      static async Task InitializeKey<T>(
-        ArchipelagoSession session,
-        string key,
-        Action<T> executeExisting,
-        Func<T> valueDoesntExist
-      )
-      {
-        // Manual implementation of asynchronous DataStorageElement.Initialize() here to avoid timeout errors
-        // TODO: retry multiple times if we timeout
-        // cannot use T? as runtime will fail with 'Can not convert Null to T.'
-        JToken valueRaw = await session.DataStorage[Scope.Slot, key].GetAsync();
-
-        if (valueRaw.Type != JTokenType.Null && valueRaw.Type != JTokenType.Undefined)
-        {
-          T value = valueRaw.ToObject<T>()!;
-          Plugin.Logger.LogInfo($"[{nameof(StoryReplicationClientComponent)}] Found {key} state: {value}");
-          executeExisting.Invoke(value);
-        }
-        // TODO: Would love to have DataStorage set here.
-        //       [CS0029] Cannot implicitly convert type 'T' to 'Archipelago.MultiClient.Net.Models.DataStorageElement'
-        else
-        {
-          T initializeTo = valueDoesntExist.Invoke();
-          Plugin.Logger.LogInfo(
-            $"[{nameof(StoryReplicationClientComponent)}] Setting initial {key} state to {initializeTo}"
-          );
-        }
-      }
-
-      Task paigeStaysTask = InitializeKey<bool>(
-        session,
+      Task paigeStaysTask = session.DataStorage.InitializeAsync(
         Persistence.PaigeStaysKey,
         Persistence.SetPaigeEnding,
         () =>
@@ -50,8 +20,7 @@ internal sealed class StoryReplicationClientComponent : ReplicationClientCompone
           return initialPaigeStaysValue;
         }
       );
-      Task iansDesktopUnlockedTask = InitializeKey<bool>(
-        session,
+      Task iansDesktopUnlockedTask = session.DataStorage.InitializeAsync(
         Persistence.IanDesktopLoginKey,
         Persistence.SetIanDesktopLogin,
         () =>

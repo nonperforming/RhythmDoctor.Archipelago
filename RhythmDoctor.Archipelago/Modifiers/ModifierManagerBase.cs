@@ -3,13 +3,18 @@ namespace RhythmDoctor.Archipelago.Modifiers;
 internal abstract class ModifierManagerBase : IDisposable
 {
 #if DEBUG // so DebugMenu can see inside
+
   protected internal List<IModifier> _chosenModifiers = [];
+  protected internal List<IModifier> _compatibleModifiers = [];
   protected internal List<IModifier> _previewModifiers = [];
   protected internal List<IModifier> _activeModifiers = [];
+  protected internal Dictionary<IModifier, float> _modifierToStrength = [];
 #else
   protected List<IModifier> _chosenModifiers = [];
+  protected List<IModifier> _compatibleModifiers = [];
   protected List<IModifier> _previewModifiers = [];
   protected List<IModifier> _activeModifiers = [];
+  protected Dictionary<IModifier, float> _modifierToStrength = [];
 #endif
 
   /// <summary>
@@ -58,6 +63,13 @@ internal abstract class ModifierManagerBase : IDisposable
     _chosenModifiers.Clear();
   }
 
+  public virtual void ClearAllCompatibleModifiers()
+  {
+    Plugin.Logger.LogInfo($"[{nameof(ModifierManagerBase)}] Clearing all compatible modifiers");
+    _compatibleModifiers.Clear();
+    _modifierToStrength.Clear();
+  }
+
   public virtual void ClearAllPreviewModifiers()
   {
     Plugin.Logger.LogInfo($"[{nameof(ModifierManagerBase)}] Clearing all preview modifiers");
@@ -66,6 +78,7 @@ internal abstract class ModifierManagerBase : IDisposable
       modifier.PreviewEnd();
     }
     _previewModifiers.Clear();
+    _modifierToStrength.Clear();
   }
 
   public virtual void ClearAllActiveModifiers()
@@ -76,22 +89,25 @@ internal abstract class ModifierManagerBase : IDisposable
       modifier.ActiveEnd();
     }
     _activeModifiers.Clear();
+    _modifierToStrength.Clear();
   }
 
   public void ClearAllModifiers()
   {
     Plugin.Logger.LogInfo($"[{nameof(ModifierManagerBase)}] Clearing all modifiers");
+    ClearAllCompatibleModifiers();
     ClearAllChosenModifiers();
     ClearAllPreviewModifiers();
     ClearAllActiveModifiers();
+    _modifierToStrength.Clear();
   }
 
   /// <summary>
-  /// Attempts to apply chosen modifiers to preview.
+  /// Promotes any compatible modifiers in chosen to compatible..
   /// </summary>
   /// <param name="level">Level to check against for compatibility.</param>
-  /// <returns>True if any modifiers were applied.</returns>
-  protected internal virtual bool TryApplyChosenModifiersForLevel(Level level)
+  /// <returns>True if any modifiers were promoted to a compatible modifier.</returns>
+  protected internal virtual bool PromoteChosenModifiersToCompatible(Level level)
   {
     // do not iterate multiple times
     bool any = false;
@@ -99,13 +115,35 @@ internal abstract class ModifierManagerBase : IDisposable
     {
       any = true;
       _chosenModifiers.Remove(modifier);
-      _previewModifiers.Add(modifier);
-      modifier.Preview(GetModifierStrength(modifier));
+      _compatibleModifiers.Add(modifier);
+      _modifierToStrength[modifier] = GetModifierStrength(modifier);
     }
     return any;
   }
 
-  protected internal bool PromotePreviewModifiers()
+  /// <summary>
+  /// Promotes compatible modifiers to preview modifiers.
+  /// </summary>
+  /// <returns>True if any modifiers were promoted to a preview modifier.</returns>
+  protected internal virtual bool PromoteCompatibleModifiersToPreview()
+  {
+    // do not iterate multiple times
+    bool any = false;
+    foreach (IModifier modifier in _compatibleModifiers.ToList()) // copy because we modify the list
+    {
+      any = true;
+      _compatibleModifiers.Remove(modifier);
+      _previewModifiers.Add(modifier);
+      modifier.Preview(_modifierToStrength[modifier]);
+    }
+    return any;
+  }
+
+  /// <summary>
+  /// Promotes preview modifiers to active modifiers.
+  /// </summary>
+  /// <returns>True if any modifier was promoted to an active modifier.</returns>
+  protected internal bool PromotePreviewModifiersToActive()
   {
     _activeModifiers = new List<IModifier>(_previewModifiers);
     _previewModifiers.Clear();
@@ -115,7 +153,7 @@ internal abstract class ModifierManagerBase : IDisposable
     foreach (IModifier modifier in _activeModifiers)
     {
       any = true;
-      modifier.Active(GetModifierStrength(modifier));
+      modifier.Active(_modifierToStrength[modifier]);
     }
     return any;
   }
