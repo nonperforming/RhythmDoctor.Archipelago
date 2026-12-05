@@ -9,7 +9,8 @@ internal class ScrambleCharactersTrap : ModifierPatch<ScrambleCharactersTrap>, I
   public ModifierCompatibility Compatibility =>
     ModifierCompatibilityBuilder
       .GetDefaultBuilderForMod(this)
-      .AddBlacklistedLevels(LevelExtensions.AllIntermissionLevels)
+      .RemoveBlacklistedLevels(Level.BeansHopper)
+      .AddBlacklistedLevels(Level.AthleteTherapy)
       .Build();
   public ModifierCapability[] Capabilities => [ModifierCapability.Characters];
 

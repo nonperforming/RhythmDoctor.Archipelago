@@ -15,6 +15,12 @@ internal class ModifierCompatibilityBuilder
     return this;
   }
 
+  internal ModifierCompatibilityBuilder RemoveBlacklistedLevels(params IEnumerable<Level> levels)
+  {
+    _blacklistedLevels.RemoveAll(levels.Contains);
+    return this;
+  }
+
   internal ModifierCompatibilityBuilder AddBlacklistedCapabilities(params IEnumerable<ModifierCapability> capabilities)
   {
     _blacklistedCapabilities.AddRange(capabilities);
@@ -55,7 +61,9 @@ internal class ModifierCompatibilityBuilder
   }
 
   internal static ModifierCompatibilityBuilder GetDefaultBuilderForMod(IModifier modifier) =>
-    new ModifierCompatibilityBuilder().AddBlacklistedCapabilities(modifier.Capabilities);
+    new ModifierCompatibilityBuilder()
+      .AddBlacklistedLevels(LevelExtensions.AllMinigameLevels)
+      .AddBlacklistedCapabilities(modifier.Capabilities);
 
   internal static ModifierCompatibility GetDefaultCompatibilityForMod(IModifier modifier) =>
     GetDefaultBuilderForMod(modifier).Build();
