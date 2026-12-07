@@ -356,4 +356,18 @@ internal static class ArchipelagoLoginPatch
   {
     __runOriginal = false;
   }
+
+  [HarmonyPatch(typeof(scnCLS), nameof(scnCLS.Awake))]
+  [HarmonyTranspiler]
+  private static IEnumerable<CodeInstruction> AlwaysShowImportOptionPatch(IEnumerable<CodeInstruction> instructions)
+  {
+    return new CodeMatcher(instructions)
+      .MatchForward(
+        false,
+        new CodeMatch(OpCodes.Call, AccessTools.PropertyGetter(typeof(scnBase), nameof(scnBase.isSteamDeck)))
+      )
+      .ThrowIfInvalid("Couldn't find scnBase.isSteamDeck")
+      .SetOpcodeAndAdvance(OpCodes.Ldc_I4_0) // IL: if false skip removing import option
+      .InstructionEnumeration();
+  }
 }
