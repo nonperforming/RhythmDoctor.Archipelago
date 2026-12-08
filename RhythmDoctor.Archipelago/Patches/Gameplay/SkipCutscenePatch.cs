@@ -57,5 +57,8 @@ internal static class SkipCutscenePatch
     __instance.selectableEntities.Find(entity => entity.id == "VoidItem1").normalEnabled = true;
     __instance.selectableEntities.Find(entity => entity.id == "VoidItem2").normalEnabled = true;
     __instance.selectableEntities.Find(entity => entity.id == "VoidItem3").normalEnabled = true;
+
+    // Do not show Paige at the vending machine
+    __instance.vendingMachinePaige.gameObject.SetActive(false);
   }
 }

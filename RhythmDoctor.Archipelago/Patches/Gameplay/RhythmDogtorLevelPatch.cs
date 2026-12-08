@@ -95,6 +95,20 @@ internal static class RhythmDogtorLevelPatch
   [HarmonyPrefix]
   private static void ShowAdogPatch(Difficulty newDifficulty, scnLevelSelect __instance)
   {
+    void ShowSleepingPaige()
+    {
+      // On newer versions of RD (at least build 22503918) the Entity's shaderRenderer is
+      // not guaranteed to be non-null.
+      // Naively setting .visible to false may throw NRE.
+      if (__instance.sleepingPaige.shaderRenderer is not null)
+      {
+        __instance.sleepingPaige.visible = true;
+      }
+      else
+      {
+        Plugin.Logger.LogWarning($"[{nameof(RhythmDogtorLevelPatch)}] Sleeping Paige shader renderer is null");
+      }
+    }
     void HideSleepingPaige()
     {
       // On newer versions of RD (at least build 22503918) the Entity's shaderRenderer is
@@ -114,26 +128,30 @@ internal static class RhythmDogtorLevelPatch
     // if (Persistence.GetLevelRank(Level.MyLevel).passed)
     // {
     // }
-    bool passedLesmis = Persistence.GetLevelRank(Level.Lesmis).passed;
+
+    // By default the 3-X GameObject is hidden when Lesmis is cleared.
     switch (newDifficulty)
     {
-      // FIXME: Can't find the logic to show Paige... logic may be incorrect
       case Difficulty.Normal:
-        if (passedLesmis)
+        if (Persistence.GetLevelRank(Level.Lesmis).passed) // PaigeEnding->paige_stays
         {
-          // TODO: Does Paige leaving in 6-X affect this?
           __instance.FindSelectableEntity("3-X").gameObject.SetActive(false);
+          if (Persistence.GetPaigeEnding()) // paige_stays
+            ShowSleepingPaige();
+          else
+            HideSleepingPaige();
+        }
+        else
+        {
+          // show Paige silhouette
+          __instance.FindSelectableEntity("3-X").gameObject.SetActive(true);
           HideSleepingPaige();
         }
         break;
       case Difficulty.Hard:
-        // TODO: Somehow crop DogWard_Right and display it here
-        //       It's seems to be using some old 'main ward' image (PT ward entrance looks different),
-        //       we might need to edit the image.
+        // TODO: Edit the DogWard_Right image to include the new ward edits and show it here
         __instance.FindSelectableEntity("3-X").gameObject.SetActive(true);
-        // xnopyt
-
-        HideSleepingPaige(); // AA--
+        HideSleepingPaige();
         break;
     }
   }
