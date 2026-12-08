@@ -16,6 +16,7 @@ internal static class Configuration
   private static ConfigEntry<string> _lastConnectedSlotName = null!;
   private static ConfigEntry<string> _lastConnectedPassword = null!;
   private static ConfigEntry<int> _autoReconnectMaxRetries = null!;
+  private static ConfigEntry<int> _autoReconnectDelay = null!;
   private static ConfigEntry<int> _remoteTrapClearsTimeout = null!;
   private static ConfigEntry<int> _slotToUse = null!;
 
@@ -71,7 +72,19 @@ internal static class Configuration
       "How many times to attempt to reconnect to an Archipelago server "
         + "before the client is considered unsalvagable and the Client is abandoned."
     );
+    _autoReconnectDelay = config.Bind(
+      "zzzDebugDoNotTouchUnlessAsked",
+      "AutoReconnectDelay",
+      5000,
+      "How long to wait in between reconnection attempts in milliseconds."
+    );
 
+    _remoteTrapClearsTimeout = config.Bind(
+      "zzzDebugDoNotTouchUnlessAsked",
+      "RemoteTrapClearsTimeout",
+      3000,
+      "How long to wait in milliseconds until getting remote trap clear status times out and defaults to 0."
+    );
     _remoteTrapClearsTimeout = config.Bind(
       "zzzDebugDoNotTouchUnlessAsked",
       "RemoteTrapClearsTimeout",
@@ -128,7 +141,10 @@ internal static class Configuration
   /// </summary>
   internal static int GetSlotToUse() => _slotToUse.Value;
 
+  // csharpier-ignore-start
   internal static int GetAutoReconnectMaxRetries() => _autoReconnectMaxRetries.Value;
+  internal static int GetAutoReconnectDelay() => _autoReconnectDelay.Value;
+  // csharpier-ignore-end
 
   internal static int GetRemoteTrapClearsTimeout() => _remoteTrapClearsTimeout.Value;
 }

@@ -46,12 +46,23 @@ internal enum ClientState
   Ready,
 
   /// <summary>
+  /// The client has disconnected after becoming ready and may be able to recover, but otherwise is not in an usable state.
+  /// </summary>
+  Disconnected,
+
+  /// <summary>
+  /// The client is attempting to recover the connection to the server.
+  /// Until it is finished (either moved to Ready or Failed state), this client should not be used.
+  /// </summary>
+  Recovering,
+
+  /// <summary>
   /// The client is disposed and should not be used.
   /// </summary>
   Disposed,
 
   /// <summary>
-  /// The client failed to initialize or login and should not be used.
+  /// The client failed to initialize, failed to login, or failed to reconnect and should not be used.
   /// </summary>
   Failed,
 }

@@ -131,6 +131,7 @@ public class DebugMenu : MonoBehaviour
           Components: {cl.ClientComponents.Select(__component => __component.GetType().AssemblyQualifiedName).Join()}
           DeathLink Component?: {cl.DeathLinkComponent is not null}
           Trap item processor?: {trapProcessor is not null}
+          Last received item index: {cl._lastReceivedItemIndex}
           ---
           Paige stays: {Persistence.GetPaigeEnding()}
           Ian's desktop unlocked: {Persistence.GetIanDesktopLogin()}
