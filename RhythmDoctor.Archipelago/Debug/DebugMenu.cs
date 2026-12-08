@@ -132,6 +132,9 @@ public class DebugMenu : MonoBehaviour
           DeathLink Component?: {cl.DeathLinkComponent is not null}
           Trap item processor?: {trapProcessor is not null}
           ---
+          Paige stays: {Persistence.GetPaigeEnding()}
+          Ian's desktop unlocked: {Persistence.GetIanDesktopLogin()}
+          ---
           Prior trap clear local: {string.Join('\n', trapProcessor?._localTrapClearCache)}
           Prior trap clear remote: {string.Join('\n', trapProcessor?._remoteTrapClearCache)}
           ---
