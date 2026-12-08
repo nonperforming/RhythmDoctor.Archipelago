@@ -412,18 +412,16 @@ internal static class UnlockItemPatch
       }
     }
 
-    // Remove the tarp covering the Rhythm Weightlifter cab
-    if (
+    // Remove the tarp covering the Rhythm Weightlifter cab if it's unlocked and in day mode
+    bool shouldBeLocked =
       Persistence.GetLevelRank(Level.RhythmWeightlifter) != Rank.NotAvailable
-      && __instance.currentDifficulty != Difficulty.Hard
-    )
-    {
-      // Near the end of scnLevelSelect.UpdateCharacters():
-      // TODO: Consider using reverse transpiler
-      __instance.rwCabinetTarp.SetActive(false);
-      __instance.rwCabinet.gameObject.SetActive(true);
-      __instance.rwLowpassFilter.cutoffFrequency = 2800f;
-    }
+      && __instance.currentDifficulty == Difficulty.Normal;
+    // Near the end of scnLevelSelect.UpdateCharacters():
+    // TODO: Consider using reverse transpiler
+    __instance.rwCabinetTarp.SetActive(shouldBeLocked);
+    __instance.rwCabinet.gameObject.SetActive(!shouldBeLocked);
+    __instance.rwCabinetTarp.GetComponent<tk2dSpriteAnimator>().Play("AthleteWard_RW_covered");
+    __instance.rwLowpassFilter.cutoffFrequency = shouldBeLocked ? 700f : 2800f;
   }
 
   internal static void TryUnlockAllBossSongs(bool initial = false)
