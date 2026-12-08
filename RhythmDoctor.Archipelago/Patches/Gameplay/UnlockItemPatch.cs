@@ -12,9 +12,6 @@ internal static class UnlockItemPatch
   {
     // TODO: Bit inefficient
 
-    // Processing new items...
-    Plugin.StoryClient.ProcessNewReceivedItems();
-
     // This is a PostLogin patch, session is guaranteed to exist (assuming going through normal flow)
     Plugin.Logger.LogInfo($"[{nameof(UnlockItemPatch)}] Unlocking bonus items");
 

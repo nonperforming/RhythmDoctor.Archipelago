@@ -91,6 +91,13 @@ internal sealed class StoryClient : IDisposable, IAsyncDisposable
       session.MessageLog.OnMessageReceived += (
         __message => Plugin.Logger.LogInfo($"[{nameof(StoryClient)}] Received message \"{__message}\"")
       );
+      session.Items.ItemReceived += (helper) =>
+      {
+        if (State == ClientState.Ready)
+          HandleItem(helper.DequeueItem());
+        else
+          Plugin.Logger.LogDebug($"[{nameof(StoryClient)}] Not ready to handle items yet...");
+      };
     }
 
     ThrowIfNotReadyFor(ClientState.CreatingSession);
@@ -212,21 +219,6 @@ internal sealed class StoryClient : IDisposable, IAsyncDisposable
 
     scnBase.GoToScene(GC.SceneLevelSelect);
     return Task.CompletedTask;
-  }
-
-  /// <remarks>
-  /// Run just after loading Level Select.
-  /// </remarks>
-  internal void ProcessNewReceivedItems()
-  {
-    if (State != ClientState.Ready)
-      throw new InvalidOperationException("Not ready to process new items yet");
-
-    while (Session!.Items.Any())
-    {
-      ItemInfo itemInfo = Session!.Items.DequeueItem();
-      HandleItem(itemInfo);
-    }
   }
 
   private void HandleInitialItem(ItemInfo itemInfo)
