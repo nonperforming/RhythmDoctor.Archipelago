@@ -153,16 +153,16 @@ internal sealed class StoryClient : IDisposable, IAsyncDisposable
     ItemProcessorComponents = [new StoryLevelItemProcessorClientComponent(), TrapItemProcessorComponent];
     ModifierManagerComponent = new ArchipelagoModifierManagerClientComponent();
 
-    // Wait for all components to enable.
-    await Task.WhenAll(ClientComponents.Select(__component => __component.Enable(this, Session)).ToArray());
+    // If we got here then SavingPatch has been applied, and this should be safe.
+    Persistence.slotPrefs[Configuration.GetSlotToUse()].dict.Clear();
 
     // Apply necessary patches.
     Plugin.Logger.LogInfo($"[{nameof(StoryClient)}] Applying post-login patches");
     PatchHelper.ApplyPatches(PatchHelper.PATCH_ID_POST_LOGIN, PostLoginPatches);
     PatchHelper.ApplyPatches(PatchHelper.PATCH_ID_SLEEVE_PAINT, typeof(LockSleevePaintPatch));
 
-    // If we got here then SavingPatch has been applied, and this should be safe.
-    Persistence.slotPrefs[Configuration.GetSlotToUse()].dict.Clear();
+    // Wait for all components to enable.
+    await Task.WhenAll(ClientComponents.Select(__component => __component.Enable(this, Session)).ToArray());
 
     // Let LockSleevePaintPatch set the Sleeve Paint to a default colour
     Persistence.p1Skin.Reload();

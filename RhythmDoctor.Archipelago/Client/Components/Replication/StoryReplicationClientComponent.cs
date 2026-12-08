@@ -45,11 +45,25 @@ internal sealed class StoryReplicationClientComponent : ReplicationClientCompone
   {
     Plugin.Logger.LogInfo($"[{nameof(StoryReplicationClientComponent)}] Paige stays {oldValue}->{newValue}");
     Persistence.SetPaigeEnding(newValue.ToObject<bool>());
+    StopReplicatingPaigeStays();
   }
 
   private static void ReplicateIansDesktopUnlocked(JToken oldValue, JToken newValue, Dictionary<string, JToken> _)
   {
     Plugin.Logger.LogInfo($"[{nameof(StoryReplicationClientComponent)}] Ian's desktop unlocked {oldValue}->{newValue}");
     Persistence.SetIanDesktopLogin(newValue.ToObject<bool>());
+    StopReplicatingIansDesktopUnlocked();
+  }
+
+  internal static void StopReplicatingPaigeStays()
+  {
+    Plugin.StoryClient.Session!.DataStorage[Scope.Slot, Persistence.PaigeStaysKey].OnValueChanged -=
+      ReplicatePaigeStays;
+  }
+
+  internal static void StopReplicatingIansDesktopUnlocked()
+  {
+    Plugin.StoryClient.Session!.DataStorage[Scope.Slot, Persistence.IanDesktopLoginKey].OnValueChanged -=
+      ReplicateIansDesktopUnlocked;
   }
 }

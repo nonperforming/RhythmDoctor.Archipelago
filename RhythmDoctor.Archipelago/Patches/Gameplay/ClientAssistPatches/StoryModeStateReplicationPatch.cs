@@ -14,6 +14,7 @@ internal static class StoryModeStateReplicationPatch
   private static void ReplicatePaigeStaysPatch(bool paigeStays)
   {
     Plugin.Logger.LogInfo($"Replicating {Persistence.PaigeStaysKey} to {paigeStays}");
+    StoryReplicationClientComponent.StopReplicatingPaigeStays();
     //Plugin.StoryClient.ReplicationComponent?.UpdateRemote(Persistence.PaigeStaysKey, paigeStays);
     Plugin.StoryClient.Session!.DataStorage[Scope.Slot, Persistence.PaigeStaysKey] = paigeStays;
   }
@@ -24,6 +25,7 @@ internal static class StoryModeStateReplicationPatch
   private static void ReplicateIansDesktopUnlockedPatch(bool ianDesktopLogin)
   {
     Plugin.Logger.LogInfo($"Replicating {Persistence.IanDesktopLoginKey} to {ianDesktopLogin}");
+    StoryReplicationClientComponent.StopReplicatingIansDesktopUnlocked();
     Plugin.StoryClient.Session!.DataStorage[Scope.Slot, Persistence.IanDesktopLoginKey] = ianDesktopLogin;
   }
 }
