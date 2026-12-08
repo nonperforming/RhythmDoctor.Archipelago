@@ -73,7 +73,11 @@ internal sealed class StoryClient : IDisposable, IAsyncDisposable
     {
       session.Socket.ErrorReceived += (
         (__exception, __message) =>
-          Plugin.Logger.LogError($"[{nameof(StoryClient)}] Socket error {__exception} - {__message}")
+        {
+          Plugin.Logger.LogError($"[{nameof(StoryClient)}] Socket error {__exception} - {__message}");
+          // Must assume this is fatal: we can get a WebSocketException like 'The remote party closed the WebSocket connection without completing the close handshake.'
+          Plugin.ToExecuteOnMainThread.Enqueue(Dispose);
+        }
       );
       // TODO: attempt reconnect on socket close.
       //       Remember to process items we may have received from time of disconnection to reconnection
@@ -81,7 +85,7 @@ internal sealed class StoryClient : IDisposable, IAsyncDisposable
         __reason =>
         {
           Plugin.Logger.LogFatal($"[{nameof(StoryClient)}] Archipelago client closed ({__reason}), disposing...");
-          Dispose();
+          Plugin.ToExecuteOnMainThread.Enqueue(Dispose);
         }
       );
       session.MessageLog.OnMessageReceived += (
