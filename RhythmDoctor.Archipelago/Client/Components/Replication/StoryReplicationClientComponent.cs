@@ -4,7 +4,7 @@ namespace RhythmDoctor.Archipelago.Client.Components;
 
 internal sealed class StoryReplicationClientComponent : ReplicationClientComponent
 {
-  public IEnumerable<Type> AssistPatches => [typeof(StoryModeStateReplicationPatch)];
+  protected override IEnumerable<Type> AssistPatches => [typeof(StoryModeStateReplicationPatch)];
 
   public override async Task Enable(StoryClient client, ArchipelagoSession session)
   {

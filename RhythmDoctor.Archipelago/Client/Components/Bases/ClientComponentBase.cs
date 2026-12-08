@@ -21,7 +21,7 @@ internal abstract class ClientComponentBase : IClientComponent
   internal ArchipelagoSession _session = null!;
 
   /// <inheritdoc cref="IClientComponent.AssistPatches" />
-  private IEnumerable<Type> AssistPatches => [];
+  protected virtual IEnumerable<Type> AssistPatches => [];
 
   /// <inheritdoc/>
   public virtual Task Enable(StoryClient client, ArchipelagoSession session)

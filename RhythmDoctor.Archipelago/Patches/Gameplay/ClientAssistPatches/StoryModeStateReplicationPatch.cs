@@ -3,7 +3,7 @@ namespace RhythmDoctor.Archipelago.Patches.Gameplay.ClientAssistPatches;
 /// <summary>
 /// Helper patch for <see cref="StoryReplicationClientComponent"/>
 /// </summary>
-[HarmonyPatch(typeof(StoryReplicationClientComponent))]
+[HarmonyPatch(typeof(Persistence))]
 internal static class StoryModeStateReplicationPatch
 {
   // FIXME: Make async and retry on failure!!
@@ -14,7 +14,8 @@ internal static class StoryModeStateReplicationPatch
   private static void ReplicatePaigeStaysPatch(bool paigeStays)
   {
     Plugin.Logger.LogInfo($"Replicating {Persistence.PaigeStaysKey} to {paigeStays}");
-    Plugin.StoryClient.ReplicationComponent?.UpdateRemote(Persistence.PaigeStaysKey, paigeStays);
+    //Plugin.StoryClient.ReplicationComponent?.UpdateRemote(Persistence.PaigeStaysKey, paigeStays);
+    Plugin.StoryClient.Session!.DataStorage[Scope.Slot, Persistence.PaigeStaysKey] = paigeStays;
   }
 
   /// <seealso cref="StoryReplicationClientComponent.ReplicateIansDesktopUnlocked"/>

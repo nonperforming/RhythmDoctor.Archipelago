@@ -10,7 +10,7 @@ internal interface IClientComponent
   /// <summary>
   /// Patches applied before enabling this client component.
   /// </summary>
-  internal IEnumerable<Type> AssistPatches => [];
+  protected IEnumerable<Type> AssistPatches => [];
 
   /// <summary>
   /// Enable this client component.

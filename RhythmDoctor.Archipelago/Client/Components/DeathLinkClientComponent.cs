@@ -1,7 +1,9 @@
-namespace RhythmDoctor.Archipelago.Client.Components;
+namespace RhythmDoctor.Archipelago.Patches.Gameplay.ClientAssistPatches;
 
 internal sealed class DeathLinkClientComponent : ClientComponentBase
 {
+  protected override IEnumerable<Type> AssistPatches => [typeof(DeathLinkPatch)];
+
   private DeathLinkService Service = null!;
 
   // TODO: would be nice to localize these.
