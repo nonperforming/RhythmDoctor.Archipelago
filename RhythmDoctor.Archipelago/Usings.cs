@@ -1,3 +1,5 @@
+global using Anotar.Custom;
+
 global using Archipelago.MultiClient.Net;
 global using Archipelago.MultiClient.Net.BounceFeatures.DeathLink;
 global using Archipelago.MultiClient.Net.Enums;

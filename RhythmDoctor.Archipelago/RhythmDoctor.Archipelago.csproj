@@ -65,6 +65,9 @@
   </ItemGroup>
   
   <ItemGroup>
+    <PackageReference Include="Anotar.Custom.Fody" Version="6.0.0">
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
     <PackageReference Include="Archipelago.MultiClient.Net" Version="6.*" />
     <PackageReference Include="Archipelago.MultiClient.Net.Analyzers" Version="*">
       <PrivateAssets>all</PrivateAssets>

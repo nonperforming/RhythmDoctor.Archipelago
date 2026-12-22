@@ -12,6 +12,8 @@ public class Plugin : BaseUnityPlugin
 
   // ReSharper disable NullableWarningSuppressionIsUsed
   internal static StoryClient StoryClient = null!;
+
+  [Obsolete("Use Anotar LogTo instead")]
   internal static new ManualLogSource Logger = null!;
 #if DEBUG
   internal static DebugMenu DebugMenu = null!;
