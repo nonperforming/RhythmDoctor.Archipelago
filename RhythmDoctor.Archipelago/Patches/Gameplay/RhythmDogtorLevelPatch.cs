@@ -9,7 +9,7 @@ internal static class RhythmDogtorLevelPatch
   [HarmonyPostfix]
   private static void AddRhythmDogtorPatch(scnLevelSelect __instance)
   {
-    Plugin.Logger.LogDebug("Creating Rhythm Dogtor entity");
+    LogTo.Debug("Creating Rhythm Dogtor entity");
 
     // Visual
     SelectableCharacter character = (SelectableCharacter)__instance.FindSelectableEntity("3-X");
@@ -24,7 +24,7 @@ internal static class RhythmDogtorLevelPatch
     // Requires entry in GC.levelMetadata otherwise throws KeyNotFoundException
     if (!GC.levelMetadata.ContainsKey(Level.MyLevel))
     {
-      Plugin.Logger.LogDebug("Creating Rhythm Dogtor metadata");
+      LogTo.Debug("Creating Rhythm Dogtor metadata");
 
       LevelMetadata lesmisMetadata = GC.levelMetadata[Level.Lesmis];
       GuestData guestData1 = new() // Hameer Zawawi
@@ -66,7 +66,7 @@ internal static class RhythmDogtorLevelPatch
     if (RDUtils.ParseEnum<Level>(levelToGo) != Bindings.RHYTHM_DOGTOR_LEVEL)
       return;
 
-    Plugin.Logger.LogInfo("Going to Rhythm Dogtor...");
+    LogTo.Information("Going to Rhythm Dogtor...");
     // Due to the loadDogMode check, this does not get overwritten to Lesmis.
     Persistence.SetLastPlayedLevel(Bindings.RHYTHM_DOGTOR_LEVEL);
     levelToGo = nameof(Level.Lesmis);
@@ -84,7 +84,7 @@ internal static class RhythmDogtorLevelPatch
     if (!__instance.game.currentLevel.dogMode)
       return;
 
-    Plugin.Logger.LogInfo("Saving Rhythm Dogtor rank...");
+    LogTo.Information("Saving Rhythm Dogtor rank...");
     Persistence.SetLevelRank(Bindings.RHYTHM_DOGTOR_LEVEL, __instance.game.currentLevel.GetRankFromMistakes());
   }
 
@@ -106,7 +106,7 @@ internal static class RhythmDogtorLevelPatch
       }
       else
       {
-        Plugin.Logger.LogWarning($"[{nameof(RhythmDogtorLevelPatch)}] Sleeping Paige shader renderer is null");
+        LogTo.Warning("Sleeping Paige shader renderer is null");
       }
     }
     void HideSleepingPaige()
@@ -120,7 +120,7 @@ internal static class RhythmDogtorLevelPatch
       }
       else
       {
-        Plugin.Logger.LogWarning($"[{nameof(RhythmDogtorLevelPatch)}] Sleeping Paige shader renderer is null");
+        LogTo.Warning("Sleeping Paige shader renderer is null");
       }
     }
 

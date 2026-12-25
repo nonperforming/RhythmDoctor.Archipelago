@@ -19,7 +19,7 @@ internal static class IDataStorageHelperExtensions
     if (valueRaw.Type != JTokenType.Null && valueRaw.Type != JTokenType.Undefined)
     {
       T value = valueRaw.ToObject<T>()!;
-      Plugin.Logger.LogInfo($"[{nameof(IDataStorageHelperExtensions)}] Found {key} state: {value}");
+      LogTo.Information($"Found {key} state: {value}");
       executeExisting.Invoke(value);
     }
     // TODO: Would love to have DataStorage set here.
@@ -27,7 +27,8 @@ internal static class IDataStorageHelperExtensions
     else
     {
       T initializeTo = valueDoesntExist.Invoke();
-      Plugin.Logger.LogInfo($"[{nameof(IDataStorageHelperExtensions)}] Setting initial {key} state to {initializeTo}");
+      //LogTo.Information($"Setting initial {key} state to {initializeTo}");
+      LogTo.Warning("*Not actually doing anything here...");
     }
   }
 }

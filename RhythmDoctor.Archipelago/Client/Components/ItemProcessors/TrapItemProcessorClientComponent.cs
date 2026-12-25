@@ -15,7 +15,7 @@ internal class TrapItemProcessorClientComponent : ItemProcessorClientComponent
   {
     await base.Enable(client, session);
 
-    Plugin.Logger.LogInfo($"[{nameof(TrapItemProcessorClientComponent)}] Enabling...");
+    LogTo.Information("Enabling...");
 
     // TODO: do in parallel
     // Get remote trap cache
@@ -33,11 +33,11 @@ internal class TrapItemProcessorClientComponent : ItemProcessorClientComponent
         }
       );
 
-      Plugin.Logger.LogInfo($"[{nameof(TrapItemProcessorClientComponent)}] Remote {trapUid} = {remote}");
+      LogTo.Information($"Remote {trapUid} = {remote}");
       _remoteTrapClearCache[trapUid] = remote;
     }
 
-    Plugin.Logger.LogInfo($"[{nameof(TrapItemProcessorClientComponent)}] Enabled");
+    LogTo.Information("Enabled");
   }
 
   internal override bool HandleItemInitial(ItemInfo itemInfo)
@@ -51,15 +51,13 @@ internal class TrapItemProcessorClientComponent : ItemProcessorClientComponent
 
     if (local < remote && remote != 0)
     {
-      Plugin.Logger.LogDebug(
-        $"[{nameof(TrapItemProcessorClientComponent)}] Trap {trapUid} already cleared, skipping (l<r: {local}<{remote})"
-      );
+      LogTo.Debug($"Trap {trapUid} already cleared, skipping (l<r: {local}<{remote})");
       return true;
     }
 
     // Not cleared already, add to modifier manager
-    Plugin.Logger.LogInfo(
-      $"[{nameof(TrapItemProcessorClientComponent)}] Trap {trapUid} not cleared previously, handling normally (l>r: {local}>{remote} is false, OR r==0)"
+    LogTo.Information(
+      $"Trap {trapUid} not cleared previously, handling normally (l>r: {local}>{remote} is false, OR r==0)"
     );
     return HandleItem(itemInfo);
   }
@@ -69,12 +67,16 @@ internal class TrapItemProcessorClientComponent : ItemProcessorClientComponent
     if (!Bindings.ModifierItemIdToModifierUid.TryGetValue(itemInfo.ItemId, out string trapUid))
       return false; // Not a trap
 
-    Plugin.Logger.LogInfo($"[{nameof(TrapItemProcessorClientComponent)}] Handling trap {trapUid} normally");
+    LogTo.Information($"Handling trap {trapUid} normally");
 
     _client.ModifierManagerComponent!.AddModifierToQueue(trapUid);
     return true;
   }
 
+#if DEBUG
+  // [LogToErrorOnException]
+  //   Fody: Could not log exceptions for ... async methods are not currently supported. Feel free to submit a pull request if you want this feature.
+#endif
   internal async Task UpdateRemoteModifierClears(IEnumerable<IModifier> modsToUpdate)
   {
 #if DEBUG
@@ -83,14 +85,12 @@ internal class TrapItemProcessorClientComponent : ItemProcessorClientComponent
 #endif
       if (!modsToUpdate.Any())
       {
-        Plugin.Logger.LogError(
-          $"[{nameof(ArchipelagoModifierManagerClientComponent)}] Mods to update is empty! If no modifiers was set, this is OK, otherwise this scenario should not be possible! Cleared trap remote status will not update..."
+        LogTo.Error(
+          "Mods to update is empty! If no modifiers was set, this is OK, otherwise this scenario should not be possible! Cleared trap remote status will not update..."
         );
       }
 
-      Plugin.Logger.LogInfo(
-        $"[{nameof(ArchipelagoModifierManagerClientComponent)}] Updating remote modifier clears..."
-      );
+      LogTo.Information("Updating remote modifier clears...");
 
       // TODO: Err, can these fail?
       //       Is it OK to possibly bombard the AP server with a bunch of these at once?
@@ -102,17 +102,15 @@ internal class TrapItemProcessorClientComponent : ItemProcessorClientComponent
         // if multiple clients are connected to the same slot simultaneously,
         // both clients can add a clear for what would otherwise be the same mod (item)
         // (which will cause bugs on reconnect).
-        Plugin.Logger.LogInfo(
-          $"[{nameof(ArchipelagoModifierManagerClientComponent)}] ({mod.Uid}) Getting remote clear status..."
-        );
+        LogTo.Information($"{mod.Uid}: Getting remote clear status...");
         uint remote = await Plugin.StoryClient.Session!.DataStorage[Scope.Slot, mod.Uid].GetAsync<uint>();
         uint local = _localTrapClearCache[mod.Uid];
 
         // Somebody else has already cleared this, do not update remotely.
         if (remote > local)
         {
-          Plugin.Logger.LogWarning(
-            $"[{nameof(ArchipelagoModifierManagerClientComponent)}] ({mod.Uid}) Remote is larger than local ({remote}>{local}). This should only happen if somebody else is connected on this slot and has already cleared the mod!"
+          LogTo.Warning(
+            $"{mod.Uid}: Remote is larger than local ({remote}>{local}). This should only happen if somebody else is connected on this slot and has already cleared the mod!"
           );
           _localTrapClearCache[mod.Uid]++;
           return;
@@ -121,15 +119,15 @@ internal class TrapItemProcessorClientComponent : ItemProcessorClientComponent
         // Expected case, remote==local, just +1 to the remote.
         uint updated = _localTrapClearCache[mod.Uid]++;
         Plugin.StoryClient.Session!.DataStorage[Scope.Slot, mod.Uid]++;
-        Plugin.Logger.LogInfo(
-          $"[{nameof(ArchipelagoModifierManagerClientComponent)}] ({mod.Uid}) Added 1 to remote clear, it is now {updated}! (Old remote: {remote}, local: {local})"
+        LogTo.Information(
+          $"{mod.Uid}: Added 1 to remote clear, it is now {updated}! (Old remote: {remote}, local: {local})"
         );
       }
 #if DEBUG
     }
     catch (Exception e)
     {
-      Plugin.Logger.LogError(e.ToString());
+      LogTo.Error(e.ToString());
     }
 #endif
   }

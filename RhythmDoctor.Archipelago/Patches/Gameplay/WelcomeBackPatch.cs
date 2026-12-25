@@ -16,7 +16,7 @@ internal static class WelcomeBackPatch
       __runOriginal = __instance.customExpression != $"passedLevel({nameof(Level.EdegaRave)})";
       if (!__runOriginal)
       {
-        Plugin.Logger.LogInfo("Forcing 6-2 to 6-X transition off");
+        LogTo.Information("Forcing 6-2 to 6-X transition off");
         __result = false; // conditional is inverted
       }
     }

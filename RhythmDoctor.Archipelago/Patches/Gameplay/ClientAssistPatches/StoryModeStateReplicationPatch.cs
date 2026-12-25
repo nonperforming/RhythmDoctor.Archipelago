@@ -13,7 +13,7 @@ internal static class StoryModeStateReplicationPatch
   [HarmonyPostfix]
   private static void ReplicatePaigeStaysPatch(bool paigeStays)
   {
-    Plugin.Logger.LogInfo($"Replicating {Persistence.PaigeStaysKey} to {paigeStays}");
+    LogTo.Information($"Replicating {Persistence.PaigeStaysKey} to {paigeStays}");
     StoryReplicationClientComponent.StopReplicatingPaigeStays();
     //Plugin.StoryClient.ReplicationComponent?.UpdateRemote(Persistence.PaigeStaysKey, paigeStays);
     Plugin.StoryClient.Session!.DataStorage[Scope.Slot, Persistence.PaigeStaysKey] = paigeStays;
@@ -24,7 +24,7 @@ internal static class StoryModeStateReplicationPatch
   [HarmonyPostfix]
   private static void ReplicateIansDesktopUnlockedPatch(bool ianDesktopLogin)
   {
-    Plugin.Logger.LogInfo($"Replicating {Persistence.IanDesktopLoginKey} to {ianDesktopLogin}");
+    LogTo.Information($"Replicating {Persistence.IanDesktopLoginKey} to {ianDesktopLogin}");
     StoryReplicationClientComponent.StopReplicatingIansDesktopUnlocked();
     Plugin.StoryClient.Session!.DataStorage[Scope.Slot, Persistence.IanDesktopLoginKey] = ianDesktopLogin;
   }

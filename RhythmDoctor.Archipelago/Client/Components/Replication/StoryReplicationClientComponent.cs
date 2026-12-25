@@ -30,9 +30,9 @@ internal sealed class StoryReplicationClientComponent : ReplicationClientCompone
         }
       );
 
-      Plugin.Logger.LogInfo($"[{nameof(StoryReplicationClientComponent)}] Waiting for initialization to complete...");
+      LogTo.Information("Waiting for initialization to complete...");
       await Task.WhenAll(paigeStaysTask, iansDesktopUnlockedTask);
-      Plugin.Logger.LogInfo($"[{nameof(StoryReplicationClientComponent)}] Initialization completed!");
+      LogTo.Information("Initialization completed!");
     }
 
     await base.Enable(client, session);
@@ -43,14 +43,14 @@ internal sealed class StoryReplicationClientComponent : ReplicationClientCompone
 
   private static void ReplicatePaigeStays(JToken oldValue, JToken newValue, Dictionary<string, JToken> _)
   {
-    Plugin.Logger.LogInfo($"[{nameof(StoryReplicationClientComponent)}] Paige stays {oldValue}->{newValue}");
+    LogTo.Information($"Paige stays {oldValue}->{newValue}");
     Persistence.SetPaigeEnding(newValue.ToObject<bool>());
     StopReplicatingPaigeStays();
   }
 
   private static void ReplicateIansDesktopUnlocked(JToken oldValue, JToken newValue, Dictionary<string, JToken> _)
   {
-    Plugin.Logger.LogInfo($"[{nameof(StoryReplicationClientComponent)}] Ian's desktop unlocked {oldValue}->{newValue}");
+    LogTo.Information($"Ian's desktop unlocked {oldValue}->{newValue}");
     Persistence.SetIanDesktopLogin(newValue.ToObject<bool>());
     StopReplicatingIansDesktopUnlocked();
   }

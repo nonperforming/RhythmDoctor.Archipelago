@@ -15,11 +15,11 @@ internal static class SkipTutorialPatch
   {
     if (scnGame.internalIdentifier == nameof(Level.Montage))
     {
-      Plugin.Logger.LogDebug("Level is 7-X, not skipping tutorial");
+      LogTo.Debug("Level is 7-X, not skipping tutorial");
       return;
     }
 
-    Plugin.Logger.LogDebug(
+    LogTo.Debug(
       $"Level {scnGame.internalIdentifier}: Forcing attemptToLoadTutorial from {scnGame.attemptToLoadTutorial} to false"
     );
     scnGame.attemptToLoadTutorial = false;
@@ -29,7 +29,7 @@ internal static class SkipTutorialPatch
   [HarmonyPrefix]
   private static void DoNotLoadIntroPatch(ref bool __result, ref bool __runOriginal)
   {
-    Plugin.Logger.LogDebug("Forcing first_time to false");
+    LogTo.Debug("Forcing first_time to false");
     __runOriginal = false;
     __result = false;
   }

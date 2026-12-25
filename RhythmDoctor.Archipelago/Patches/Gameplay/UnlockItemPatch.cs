@@ -13,10 +13,10 @@ internal static class UnlockItemPatch
     // TODO: Bit inefficient
 
     // This is a PostLogin patch, session is guaranteed to exist (assuming going through normal flow)
-    Plugin.Logger.LogInfo($"[{nameof(UnlockItemPatch)}] Unlocking bonus items");
+    LogTo.Information("Unlocking bonus items");
 
     // Unlocking regions and Sleeve Paint
-    Plugin.Logger.LogInfo($"[{nameof(UnlockItemPatch)}] Checking for regions to unlock");
+    LogTo.Information("Checking for regions to unlock");
 
     bool hasBasementKey = false;
 
@@ -24,40 +24,38 @@ internal static class UnlockItemPatch
     // ReSharper disable once NullableWarningSuppressionIsUsed
     foreach (ItemInfo item in Plugin.StoryClient.Session!.Items.AllItemsReceived)
     {
-      Plugin.Logger.LogDebug($"[{nameof(UnlockItemPatch)}] Processing item {item.ItemName} ({item.ItemId})");
+      LogTo.Debug($"Processing item {item.ItemName} ({item.ItemId})");
       if (Bindings.KeyItemIdToWard.TryGetValue(item.ItemId, out Region region))
       {
         if (region == Region.Basement)
         {
           hasBasementKey = true;
         }
-        Plugin.Logger.LogInfo($"[{nameof(UnlockItemPatch)}] Unlocking entrance {region}");
+        LogTo.Information($"Unlocking entrance {region}");
         scnLevelSelect.instance.UnlockEntrance(region);
       }
       else if (Bindings.ItemIdToLevel.TryGetValue(item.ItemId, out Level level))
       {
-        Plugin.Logger.LogInfo(
-          $"[{nameof(UnlockItemPatch)}] Unlocking stage item {item.ItemName} ({item.ItemId}, {level})"
-        );
+        LogTo.Information($"Unlocking stage item {item.ItemName} ({item.ItemId}, {level})");
         Persistence.SetLevelRank(level, Rank.NotFinished, false, false);
       }
     }
 
     if (!hasBasementKey)
     {
-      Plugin.Logger.LogInfo($"[{nameof(UnlockItemPatch)}] Locking basement");
+      LogTo.Information("Locking basement");
       __instance.LockEntrance(scnLevelSelect.GoToBasement);
     }
 
     // Moving 1-CNY.
     // If we do not do this, 1-CNY and 1-BOO will overlap each other.
-    Plugin.Logger.LogInfo("Moving 1-CNY");
+    LogTo.Information("Moving 1-CNY");
     __instance.FindSelectableEntity("1-CNY").gamePosition.x = -564;
 
     if (Plugin.StoryClient.Slot.endGoal == StorySlotData.EndGoal.HelpingHands)
     {
       // Moving X-1 - Art Exercise to the basement if end goal is X-0 - Helping Hands
-      Plugin.Logger.LogInfo("Moving X-1 to the basement");
+      LogTo.Information("Moving X-1 to the basement");
       SelectableEntity artExercise = __instance.FindSelectableEntity("X-1");
       // Moving from group 6 (Art Room) to 3 (Basement)
       artExercise.group = scnLevelSelectExtensions.BASEMENT_AREA;
@@ -72,7 +70,7 @@ internal static class UnlockItemPatch
       // Unlock the Art Room (allow access to X-0 - Helping Hands) if we have all bosses completed.
       if (Bindings.ActBoss.Values.All(levels => levels.All(level => Persistence.GetLevelRank(level).passed)))
       {
-        Plugin.Logger.LogInfo($"[{nameof(UnlockItemPatch)}] Unlocking Art Room and X-0 - Helping Hands");
+        LogTo.Information("Unlocking Art Room and X-0 - Helping Hands");
         __instance.UnlockEntrance(__instance.FindSelectableEntity(scnLevelSelect.GoToArtRoom));
         Persistence.SetLevelRank(Level.HelpingHands, Rank.NotFinished, false, false);
       }
@@ -274,7 +272,7 @@ internal static class UnlockItemPatch
             codeMatcher.Insert(
               Transpilers.EmitDelegate<Action>(() =>
               {
-                Plugin.Logger.LogInfo("Setting Ian's laptop vertical destinations");
+                LogTo.Information("Setting Ian's laptop vertical destinations");
                 scnLevelSelect.instance.selectedVerticalDestinations =
                   new List<scnLevelSelect.LevelSelectDestination>();
                 if (
@@ -284,7 +282,7 @@ internal static class UnlockItemPatch
                   )
                 )
                 {
-                  Plugin.Logger.LogInfo("Adding sleevePaint");
+                  LogTo.Information("Adding sleevePaint");
                   scnLevelSelect.instance.selectedVerticalDestinations.Add(
                     new scnLevelSelect.LevelSelectDestination(
                       "sleevePaint",
@@ -294,7 +292,7 @@ internal static class UnlockItemPatch
                   );
                 }
 
-                Plugin.Logger.LogInfo("Adding IanDesktop");
+                LogTo.Information("Adding IanDesktop");
                 scnLevelSelect.instance.selectedVerticalDestinations.Add(
                   new scnLevelSelect.LevelSelectDestination(
                     "IanDesktop",
@@ -310,7 +308,7 @@ internal static class UnlockItemPatch
             codeMatcher.Insert(
               Transpilers.EmitDelegate<Action>(() =>
               {
-                Plugin.Logger.LogInfo("Setting main elevator vertical destinations");
+                LogTo.Information("Setting main elevator vertical destinations");
                 scnLevelSelect.instance.selectedVerticalDestinations =
                   new List<scnLevelSelect.LevelSelectDestination>();
                 if (
@@ -320,7 +318,7 @@ internal static class UnlockItemPatch
                   )
                 )
                 {
-                  Plugin.Logger.LogInfo($"Adding {scnLevelSelect.ExitRecordsRoom}");
+                  LogTo.Information($"Adding {scnLevelSelect.ExitRecordsRoom}");
                   scnLevelSelect.instance.selectedVerticalDestinations.Add(
                     new scnLevelSelect.LevelSelectDestination(
                       scnLevelSelect.ExitRecordsRoom,
@@ -332,7 +330,7 @@ internal static class UnlockItemPatch
 
                 if (HasUnlockedBossSong(Act.Act7))
                 {
-                  Plugin.Logger.LogInfo($"Adding {scnLevelSelect.ExitVoid}");
+                  LogTo.Information($"Adding {scnLevelSelect.ExitVoid}");
                   scnLevelSelect.instance.selectedVerticalDestinations.Add(
                     new scnLevelSelect.LevelSelectDestination(
                       scnLevelSelect.ExitVoid,
@@ -345,7 +343,7 @@ internal static class UnlockItemPatch
             );
             break;
           default:
-            Plugin.Logger.LogWarning("Matched more than two vertical destinations - plugin may need update!!");
+            LogTo.Warning("Matched more than two vertical destinations - plugin may need update!!");
             break;
         }
         match++;
@@ -376,7 +374,7 @@ internal static class UnlockItemPatch
       {
         case scnLevelSelectExtensions.MUSE_DASH_AREA:
         {
-          Plugin.Logger.LogDebug("Applying locked appearance to Rin");
+          LogTo.Debug("Applying locked appearance to Rin");
           // csharpier-ignore
             shader = new RDShaderProperties(
               Color.black,
@@ -388,7 +386,7 @@ internal static class UnlockItemPatch
         }
         case scnLevelSelectExtensions.BASEMENT_AREA:
         {
-          Plugin.Logger.LogDebug("Applying unlocked appearance to Rin");
+          LogTo.Debug("Applying unlocked appearance to Rin");
           // csharpier-ignore
             shader = new RDShaderProperties(
               Color.clear,
@@ -423,7 +421,7 @@ internal static class UnlockItemPatch
 
   internal static void TryUnlockAllBossSongs(bool initial = false)
   {
-    Plugin.Logger.LogInfo($"[{nameof(UnlockItemPatch)}] Attempting to unlock all boss songs");
+    LogTo.Information("Attempting to unlock all boss songs");
     foreach (Act act in Enum.GetValues(typeof(Act)))
     {
       if (act != Act.None)
@@ -433,13 +431,11 @@ internal static class UnlockItemPatch
 
   internal static bool TryUnlockBossSong(Act act, bool initial = false)
   {
-    Plugin.Logger.LogDebug($"[{nameof(UnlockItemPatch)}] Attempting to unlock {act}'s boss songs (initial: {initial}");
+    LogTo.Debug($"Attempting to unlock {act}'s boss songs (initial: {initial}");
     if (HasUnlockedBossSong(act))
     {
       Level[] levelBosses = Bindings.ActBoss[act];
-      Plugin.Logger.LogDebug(
-        $"[{nameof(UnlockItemPatch)}] Unlocked {act}'s boss song(s) [{levelBosses.Join()}, initial: {initial}]"
-      );
+      LogTo.Debug($"Unlocked {act}'s boss song(s) [{levelBosses.Join()}, initial: {initial}]");
 
       foreach (Level levelBoss in levelBosses)
       {
@@ -458,7 +454,7 @@ internal static class UnlockItemPatch
       }
       return true;
     }
-    Plugin.Logger.LogDebug($"[{nameof(UnlockItemPatch)}] Does not meet requirements to unlock {act}'s boss song");
+    LogTo.Debug($"Does not meet requirements to unlock {act}'s boss song");
     return false;
   }
 
@@ -467,13 +463,13 @@ internal static class UnlockItemPatch
     if (act == Act.None)
       return false;
 
-    Plugin.Logger.LogDebug($"Checking act {act}");
+    LogTo.Debug($"Checking act {act}");
     int clearedInAct = 0;
     foreach (Level level in Bindings.LevelsInAct[act])
     {
       if (Bindings.LevelsThatDoNotUnlockBoss.Contains(level))
       {
-        Plugin.Logger.LogDebug($"Level {level} is marked as does not unlock boss, skipping");
+        LogTo.Debug($"Level {level} is marked as does not unlock boss, skipping");
         continue;
       }
 
@@ -485,7 +481,7 @@ internal static class UnlockItemPatch
         _ => throw new IndexOutOfRangeException("Boss unlock requirement out of valid range"),
       };
 
-      Plugin.Logger.LogDebug($"Checking level {level}");
+      LogTo.Debug($"Checking level {level}");
       Rank rank = Persistence.GetLevelRank(level);
       if (rank.ToNormal() >= minimumRank)
       {
@@ -494,7 +490,7 @@ internal static class UnlockItemPatch
         long clearRequirement = Plugin.StoryClient.Slot.GetBossSongLevelClearRequirement(act);
         if (clearedInAct >= clearRequirement)
         {
-          Plugin.Logger.LogInfo($"Can unlock {act} boss ({clearRequirement} requirement, rank {minimumRank})");
+          LogTo.Information($"Can unlock {act} boss ({clearRequirement} requirement, rank {minimumRank})");
           return true;
         }
       }

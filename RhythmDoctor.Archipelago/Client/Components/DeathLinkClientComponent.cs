@@ -37,7 +37,7 @@ internal sealed class DeathLinkClientComponent : ClientComponentBase
   /// <returns>A task that represents the DeathLink service enabling.</returns>
   public override async Task Enable(StoryClient client, ArchipelagoSession session)
   {
-    Plugin.Logger.LogInfo($"[{nameof(DeathLinkClientComponent)}] Enabling DeathLink...");
+    LogTo.Information("Enabling DeathLink...");
     await base.Enable(client, session);
     await Task.Run(() =>
     {
@@ -45,7 +45,7 @@ internal sealed class DeathLinkClientComponent : ClientComponentBase
       Service.EnableDeathLink();
       Service.OnDeathLinkReceived += DeathLinkReceived;
     });
-    Plugin.Logger.LogInfo($"[{nameof(DeathLinkClientComponent)}] Enabled DeathLink!");
+    LogTo.Information("Enabled DeathLink!");
   }
 
   internal void SendDeathLink()
@@ -61,15 +61,13 @@ internal sealed class DeathLinkClientComponent : ClientComponentBase
 
   private void SendDeathLink(DeathLink deathLink)
   {
-    Plugin.Logger.LogInfo($"[{nameof(DeathLinkClientComponent)}] Sending death link: \"{deathLink.Cause}\"...");
+    LogTo.Information($"Sending death link: \"{deathLink.Cause}\"...");
     Service.SendDeathLink(deathLink);
   }
 
   private void DeathLinkReceived(DeathLink deathLink)
   {
-    Plugin.Logger.LogInfo(
-      $"[{nameof(DeathLinkClientComponent)}] DeathLink from {deathLink.Source} by \"{deathLink.Cause}\" at {deathLink.Timestamp}"
-    );
+    LogTo.Information($"DeathLink from {deathLink.Source} by \"{deathLink.Cause}\" at {deathLink.Timestamp}");
 
     if (!DeathLinkPatch.enabled)
       return;
@@ -81,7 +79,7 @@ internal sealed class DeathLinkClientComponent : ClientComponentBase
       case scnGame game:
         if (game.levelIdentifier == nameof(Level.BeansHopper))
         {
-          Plugin.Logger.LogInfo($"[{nameof(DeathLinkClientComponent)}] Running tag 'miss'");
+          LogTo.Information("Running tag 'miss'");
 
           // While Beans Hopper does technically have hearts, they're not visible/relevant in this minigame.
           DeathLinkPatch.enabled = false;
@@ -93,7 +91,7 @@ internal sealed class DeathLinkClientComponent : ClientComponentBase
         else
         {
           // Normal/boss level.
-          Plugin.Logger.LogInfo($"[{nameof(DeathLinkClientComponent)}] Breaking all hearts");
+          LogTo.Information("Breaking all hearts");
 
           scrConductor.PlayFeedback(GameSoundType.BigMistake, group: RDUtils.GetMixerGroup("MistakesParent"));
           game.FlashBorderFeedbackWithDuration(scnGame.BorderFeedbackType.Incorrect, 5f);
@@ -127,7 +125,7 @@ internal sealed class DeathLinkClientComponent : ClientComponentBase
         {
           // Rhythm Stacker
           case 0:
-            Plugin.Logger.LogInfo($"[{nameof(DeathLinkClientComponent)}] Killing stacker");
+            LogTo.Information("Killing stacker");
             // from AddBlock()
             desktop.stackerManager.gameoverContainer.SetActive(true);
             desktop.stackerManager.hasLost = true;
@@ -143,7 +141,7 @@ internal sealed class DeathLinkClientComponent : ClientComponentBase
             break;
           // tempres
           case 1:
-            Plugin.Logger.LogInfo($"[{nameof(DeathLinkClientComponent)}] Killing tempres");
+            LogTo.Information("Killing tempres");
             // TODO: Show person who killed them
             // FIXME: Technically this works but its a bit buggy, doesn't tween bars.
             //  Also doesn't account for login minigame.

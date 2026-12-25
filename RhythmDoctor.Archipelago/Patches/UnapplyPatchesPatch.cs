@@ -10,7 +10,7 @@ internal static class UnapplyPatchesPatch
   [HarmonyPrefix]
   internal static void TearDownClientPluginPatch()
   {
-    Plugin.Logger.LogInfo("Tearing down client plugin");
+    LogTo.Information("Tearing down client plugin");
     PatchHelper.UnapplyPostLoginPatches();
 
     // Reload data - we wipe Slot 1 (by default) in ArchipelagoLoginPatch, and we do **NOT** want to lose it.
@@ -20,12 +20,12 @@ internal static class UnapplyPatchesPatch
     try
     {
       scnMenu.instance.slots[Configuration.GetSlotToUse()].LoadSlotData();
-      Plugin.Logger.LogDebug("Reloaded slot data");
+      LogTo.Debug("Reloaded slot data");
     }
     catch (NullReferenceException)
     {
       // We aren't in the Main Menu yet. Don't do anything.
-      Plugin.Logger.LogDebug("Not in main menu, could not load slot data");
+      LogTo.Debug("Not in main menu, could not load slot data");
     }
 
     // ReSharper disable once ConditionalAccessQualifierIsNonNullableAccordingToAPIContract

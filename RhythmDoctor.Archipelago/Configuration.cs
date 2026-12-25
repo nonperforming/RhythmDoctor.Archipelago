@@ -24,7 +24,7 @@ internal static class Configuration
 
   internal static void Bind(ConfigFile config)
   {
-    Plugin.Logger.LogInfo("Binding configuration");
+    LogTo.Information("Binding configuration");
 
     // TODO: Probably should put full description here.
     // Gameplay
@@ -115,8 +115,8 @@ internal static class Configuration
     }
     set
     {
-      Plugin.Logger.LogDebug(
-        $"[{nameof(Configuration)}] Updating prior login information: {value?.Mode}, {value?.Uri}, {value?.SlotName}, {value?.Password}"
+      LogTo.Debug(
+        $"Updating prior login information: {value?.Mode}, {value?.Uri}, {value?.SlotName}, {value?.Password}"
       );
       _lastConnectedMode.Value = value!.Value.Mode;
       _lastConnectedUri.Value = value.Value.Uri;

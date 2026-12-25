@@ -45,10 +45,10 @@ internal class ScrambleBeatsoundsTrap : ModifierPatch<ScrambleBeatsoundsTrap>, I
       scrambled[originalBeatsound] = randomizeTo;
     }
 
-    Plugin.Logger.LogDebug("Randomized beatsounds:");
+    LogTo.Debug("Randomized beatsounds:");
     foreach ((SoundEffect originalBeatsound, SoundEffect randomizedBeatsound) in scrambled)
     {
-      Plugin.Logger.LogDebug($"  {originalBeatsound} -> {randomizedBeatsound}");
+      LogTo.Debug($"  {originalBeatsound} -> {randomizedBeatsound}");
     }
   }
 
@@ -59,7 +59,7 @@ internal class ScrambleBeatsoundsTrap : ModifierPatch<ScrambleBeatsoundsTrap>, I
     [HarmonyPostfix]
     private static void ModifyCharacterDataPatch(RDLevelData __result)
     {
-      Plugin.Logger.LogDebug("Scramble Beatsounds: Modifying MakeRow and SetBeatSound level events");
+      LogTo.Debug("Modifying MakeRow and SetBeatSound level events");
 
       foreach (LevelEvent_MakeRow row in __result.rows)
       {
@@ -68,7 +68,7 @@ internal class ScrambleBeatsoundsTrap : ModifierPatch<ScrambleBeatsoundsTrap>, I
         );
         SoundEffect randomizedSound = scrambled[originalSound];
 
-        Plugin.Logger.LogDebug($"MakeRow in rows: {originalSound} -> {randomizedSound}");
+        LogTo.Debug($"MakeRow in rows: {originalSound} -> {randomizedSound}");
         row.pulseSound.filename = randomizedSound.ToString();
       }
 
@@ -81,19 +81,19 @@ internal class ScrambleBeatsoundsTrap : ModifierPatch<ScrambleBeatsoundsTrap>, I
           {
             SoundEffect originalSound = Enum.Parse<SoundEffect>(setBeatSound.sound.filename);
             randomizedSound = scrambled[originalSound];
-            Plugin.Logger.LogDebug($"SetBeatSound in level events: {originalSound} -> {randomizedSound}");
+            LogTo.Debug($"SetBeatSound in level events: {originalSound} -> {randomizedSound}");
             setBeatSound.sound = new SoundDataStruct(
               randomizedSound.ToString().Replace("snd", "", StringComparison.Ordinal)
             );
           }
           catch (ArgumentException argumentException)
           {
-            Plugin.Logger.LogError(
-              $"[{nameof(ScrambleBeatsoundsTrap)}] Couldn't look up {setBeatSound.sound.filename} in randomization dictionary: {argumentException.Message}"
+            LogTo.Error(
+              $"Couldn't look up {setBeatSound.sound.filename} in randomization dictionary: {argumentException.Message}"
                 + "\nApplying random beatsound to this sound."
             );
             randomizedSound = scrambled.Values.ToArray()[Plugin.Random.Next(scrambled.Count)];
-            Plugin.Logger.LogDebug($"SetBeatSound in level events: {setBeatSound.sound.filename} -> {randomizedSound}");
+            LogTo.Debug($"SetBeatSound in level events: {setBeatSound.sound.filename} -> {randomizedSound}");
             setBeatSound.sound = new SoundDataStruct(
               randomizedSound.ToString().Replace("snd", "", StringComparison.Ordinal)
             );

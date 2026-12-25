@@ -21,7 +21,7 @@ internal class CreateDebugMenuPatch
       return;
     }
 
-    Plugin.Logger.LogInfo("Creating debug menu");
+    LogTo.Information("Creating debug menu");
     GameObject debugMenu = new(DEBUG_MENU_OBJECT_NAME);
     UnityEngine.Object.DontDestroyOnLoad(debugMenu);
     debugMenu.AddComponent<DebugMenu>();

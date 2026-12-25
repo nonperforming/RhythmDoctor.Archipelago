@@ -12,7 +12,7 @@ internal static class LogEntityInteractionsPatch
     {
       case SelectableCharacter selectableCharacter:
         Level level = selectableCharacter.levels[__instance.currentDifficulty];
-        Plugin.Logger.LogInfo(
+        LogTo.Trace(
           @$"--- scnLevelSelect.PerformEntityAction() [scnLevelSelect.selectedEntity is SelectableCharacter]
 Level: {level}
 State: {Persistence.GetStateFromLevel(level)}
@@ -21,13 +21,13 @@ State: {Persistence.GetStateFromLevel(level)}
         break;
       case SelectableObject selectableObject:
         // TODO: Implement properly
-        Plugin.Logger.LogDebug(selectableObject);
+        LogTo.Debug(selectableObject.ToString());
         break;
       // FIXME: ReSharper: ConvertTypeCheckPatternToNullCheck
       // What?
       case SelectableEntity selectableEntity:
         // TODO: Implement properly
-        Plugin.Logger.LogDebug(selectableEntity);
+        LogTo.Debug(selectableEntity.ToString());
         break;
     }
   }

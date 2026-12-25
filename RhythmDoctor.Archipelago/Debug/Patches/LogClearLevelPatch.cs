@@ -8,7 +8,7 @@ internal static class LogClearLevelPatch
   [HarmonyPrefix]
   private static void LogShowAndSaveRankPatch(bool bossLevelFailed, bool onlySavePersistence)
   {
-    Plugin.Logger.LogInfo(
+    LogTo.Trace(
       @$"--- Rankscreen.ShowAndSaveRank(bool bossLevelFailed = {bossLevelFailed}, bool onlySavePersistence = {onlySavePersistence})
 Rank: {scnGame.instance.currentLevel.GetRankFromMistakes().ToString()}
 Mistakes: {scnGame.instance.mistakesManager.mistakes}
@@ -21,7 +21,7 @@ Level ID: {scnGame.instance.levelIdentifier} (internal: {scnGame.internalIdentif
   [HarmonyPrefix]
   private static void LogAdvanceGameoverPatch(Rankscreen __instance, bool isPlayer)
   {
-    Plugin.Logger.LogInfo(
+    LogTo.Trace(
       $@"--- Rankscreen.AdvanceGameover(bool isPlayer = {isPlayer})
 State: {__instance.trueGameover}
 Cutscene: {scnGame.levelToLoadSource == LevelSource.CutscenesPath}

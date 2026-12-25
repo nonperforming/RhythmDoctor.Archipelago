@@ -72,7 +72,7 @@ internal readonly struct StorySlotData
     {
       msg += $" key: {key}, value: {value} (type {value.GetType().Name})";
     }
-    Plugin.Logger.LogDebug(msg);
+    LogTo.Debug(msg);
 
     endGoal = (EndGoal)(long)slotData["end_goal"];
     bossUnlockRequirement = (BossUnlockRequirement)(long)slotData["boss_unlock_requirement"];
@@ -90,7 +90,7 @@ internal readonly struct StorySlotData
     //stickyPowerups = ((JArray)slotData["sticky_powerups"]).ToObject<List<string>>()!.ToArray();
     deathLink = (long)slotData["death_link"] != 0;
     perfectRankLocations = (long)slotData["perfect_rank_locations"] != 0;
-    Plugin.Logger.LogDebug(
+    LogTo.Debug(
       $"Created StorySlotData - End Goal {endGoal}, Boss Unlock Requirement {bossUnlockRequirement}, [{act1BossUnlockRequirement}, {act2BossUnlockRequirement}, {act3BossUnlockRequirement}, {act4BossUnlockRequirement}, {act5BossUnlockRequirement}, {act6BossUnlockRequirement}, {act7BossUnlockRequirement}] Death Link {deathLink}, Perfect Rank Locations {perfectRankLocations}"
     );
   }

@@ -24,12 +24,12 @@ internal static class ArchipelagoModifierManagerPatch
     if (!previewModifierNames.Any())
       return;
 
-    Plugin.Logger.LogDebug($"[{nameof(ArchipelagoModifierManagerPatch)}] Instantiating guest credit for preview traps");
+    LogTo.Debug("Instantiating guest credit for preview traps");
     __instance.isGuestCreditShown = true;
 
     foreach (string modifierName in previewModifierNames)
     {
-      Plugin.Logger.LogDebug($"[{nameof(ArchipelagoModifierManagerPatch)}] Creating guest credit for {modifierName}");
+      LogTo.Debug($"Creating guest credit for {modifierName}");
       GuestData guestData = new()
       {
         type = null,
@@ -65,15 +65,13 @@ internal static class ArchipelagoModifierManagerPatch
   [HarmonyPostfix]
   private static void ApplyApplicableTrapsPatch(string levelToGo, scnLevelSelect __instance)
   {
-    Plugin.Logger.LogInfo($"[{nameof(ArchipelagoModifierManagerPatch)}] Promoting preview traps to active traps");
+    LogTo.Information("Promoting preview traps to active traps");
 
     // Rhythm Dogtor and Rhythm Weightlifter dog mode can bypass selection,
     // so we may need apply preview patches here.
     if (levelToGo is nameof(Level.Lesmis) or nameof(Level.RhythmWeightlifter))
     {
-      Plugin.Logger.LogInfo(
-        $"[{nameof(ArchipelagoModifierManagerPatch)}] Going to Rhythm Dogtor/Rhythm Weightlifter (dog) - applying preview traps now"
-      );
+      LogTo.Information("Going to Rhythm Dogtor/Rhythm Weightlifter (dog) - applying preview traps now");
       // The cheat code for Rhythm Dogtor allows you to end it
       // hovering over any level, we need to check the levelToGo.
       Level level = RDUtils.ParseEnum(levelToGo, Level.None);
@@ -94,7 +92,7 @@ internal static class ArchipelagoModifierManagerPatch
 
     if (level == Level.Montage2)
     {
-      Plugin.Logger.LogWarning($"[{nameof(ArchipelagoModifierManagerPatch)}] Applying traps for {level} immediately");
+      LogTo.Warning($"Applying traps for {level} immediately");
       Plugin.StoryClient.ModifierManagerComponent!.ApplyQueueTrapsToPreview(level);
       Plugin.StoryClient.ModifierManagerComponent!.PromotePreviewModifiersToActive();
     }
@@ -105,7 +103,7 @@ internal static class ArchipelagoModifierManagerPatch
   [HarmonyPostfix]
   private static void RestoreActiveTrapsOnAbandonPatch()
   {
-    Plugin.Logger.LogInfo($"[{nameof(ArchipelagoModifierManagerPatch)}] Clearing active traps (returning to queue)");
+    LogTo.Information("Clearing active traps (returning to queue)");
     Plugin.StoryClient.ModifierManagerComponent!.ReturnActiveModifiersToQueue();
   }
 }

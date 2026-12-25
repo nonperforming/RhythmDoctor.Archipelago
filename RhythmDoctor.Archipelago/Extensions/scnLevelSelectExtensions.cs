@@ -52,7 +52,7 @@ internal static class scnLevelSelectExtensions
       case Region.MainWard:
 #pragma warning restore RCS1069
       default:
-        Plugin.Logger.LogWarning(
+        LogTo.Warning(
           $"Trying to unlock {regionToUnlock} but it doesn't have an implementation/it is the Main Ward/Records Room"
         );
         return;
@@ -60,7 +60,7 @@ internal static class scnLevelSelectExtensions
 
     foreach (string entrance in entrances)
     {
-      Plugin.Logger.LogDebug($"Unlocking {entrance} entrance");
+      LogTo.Debug($"Unlocking {entrance} entrance");
       @this.UnlockEntrance(@this.FindSelectableEntity(entrance));
     }
   }

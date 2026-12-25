@@ -9,7 +9,7 @@ internal static class DeathLinkPatch
   [HarmonyPrefix]
   private static void ResetDeathLinkPatch()
   {
-    Plugin.Logger.LogDebug($"[{nameof(DeathLinkPatch)}] Enabling DeathLink patch");
+    LogTo.Debug("Enabling DeathLink patch");
     enabled = true;
   }
 
@@ -23,7 +23,7 @@ internal static class DeathLinkPatch
     if (__instance.rowMisses < __instance.game.currentLevel.missesToCrackHeart)
       return;
 
-    Plugin.Logger.LogInfo($"[{nameof(DeathLinkPatch)}] Sending {nameof(RowEntity.CrackAdvance)} death");
+    LogTo.Information($"Sending {nameof(RowEntity.CrackAdvance)} death");
     enabled = false;
     Plugin.StoryClient.DeathLinkComponent.SendDeathLink();
   }
@@ -36,7 +36,7 @@ internal static class DeathLinkPatch
       return;
 
     // TODO: We could have character-specific fail lines here?
-    Plugin.Logger.LogInfo($"[{nameof(DeathLinkPatch)}] Sending {nameof(scnGame.FailLevel)} death");
+    LogTo.Information($"Sending {nameof(scnGame.FailLevel)} death");
     enabled = false;
     Plugin.StoryClient.DeathLinkComponent?.SendDeathLink();
   }
@@ -52,7 +52,7 @@ internal static class DeathLinkPatch
     if (__instance.levelIdentifier == "Montage") // 7-X, fake/forced game over
       return;
 
-    Plugin.Logger.LogInfo($"[{nameof(DeathLinkPatch)}] Sending {nameof(scnGame.FailLevelLite)} death");
+    LogTo.Information($"Sending {nameof(scnGame.FailLevelLite)} death");
 
     enabled = false;
     Plugin.StoryClient.DeathLinkComponent?.SendDeathLink();
@@ -70,7 +70,7 @@ internal static class DeathLinkPatch
       && scnGame.instance.currentLevel.i1 < 30 // as per logic shown in Bar 45, Beat 1, Row 5 to get B rank
     )
     {
-      Plugin.Logger.LogInfo($"[{nameof(DeathLinkPatch)}] Sending Beans Hopper death");
+      LogTo.Information("Sending Beans Hopper death");
       enabled = false;
       // TODO: Some kind of visual indication that you failed Beans would be nice
       Plugin.StoryClient.DeathLinkComponent?.SendDeathLink();

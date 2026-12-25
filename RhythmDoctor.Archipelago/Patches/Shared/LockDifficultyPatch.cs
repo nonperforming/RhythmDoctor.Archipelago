@@ -20,7 +20,7 @@ internal static class LockDifficultyPatch
             continue;
 
           // From Initialize()
-          Plugin.Logger.LogDebug($"Setting canChangeContentValue to false for {contentName}");
+          LogTo.Debug($"Setting canChangeContentValue to false for {contentName}");
           content.canChangeContentValue = false;
           if (content.glitches == null)
           {

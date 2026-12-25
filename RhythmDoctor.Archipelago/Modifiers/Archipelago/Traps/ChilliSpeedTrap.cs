@@ -31,7 +31,7 @@ internal class ChilliSpeedTrap : ModifierPatch<ChilliSpeedTrap>, IModifier, IArc
     [HarmonyPrefix]
     private static void DisableChangingLevelSpeedPatch(ref bool __runOriginal)
     {
-      Plugin.Logger.LogWarning("Level speed attempted to be changed, ignoring");
+      LogTo.Warning("Level speed attempted to be changed, ignoring");
       __runOriginal = false;
     }
   }

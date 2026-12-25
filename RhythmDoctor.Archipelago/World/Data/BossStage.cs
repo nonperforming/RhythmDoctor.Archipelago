@@ -16,7 +16,7 @@ internal class BossStage : BaseStage
 
   internal override IEnumerable<long> GetLocationsToClear(Rank rank)
   {
-    Plugin.Logger.LogDebug($"Getting locations to clear for rank {rank.internalValue}");
+    LogTo.Debug($"Getting locations to clear for rank {rank.internalValue}");
 
     // From Rankscreen.ShowAndSaveRank(bool, bool)
     // ...

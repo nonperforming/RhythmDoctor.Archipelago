@@ -38,10 +38,10 @@ internal class ScrambleHitsoundsTrap : ModifierPatch<ScrambleHitsoundsTrap>, IMo
       scrambled[hitsounds[i]] = randomizedOrder[i];
     }
 
-    Plugin.Logger.LogDebug("[Scramble Hitsounds] Randomized hitsounds:");
+    LogTo.Debug("Randomized hitsounds:");
     foreach ((string originalHitsound, string randomizedHitsound) in scrambled)
     {
-      Plugin.Logger.LogDebug($"[Scramble Hitsounds]  {originalHitsound} -> {randomizedHitsound}");
+      LogTo.Debug($"  {originalHitsound} -> {randomizedHitsound}");
     }
   }
 
@@ -52,31 +52,31 @@ internal class ScrambleHitsoundsTrap : ModifierPatch<ScrambleHitsoundsTrap>, IMo
     [HarmonyPostfix]
     private static void ModifyClapSoundsDataPatch(RDLevelData __result)
     {
-      Plugin.Logger.LogDebug("[Scramble Hitsounds] Modifying SetClapSounds level events");
+      LogTo.Debug("Modifying SetClapSounds level events");
 
       foreach (LevelEvent_Base levelEvent in __result.levelEvents)
       {
         if (levelEvent is LevelEvent_SetClapSounds setClapSounds)
         {
-          Plugin.Logger.LogDebug("[Scramble Hitsounds] SetClapSounds in level events:");
+          LogTo.Debug("SetClapSounds in level events:");
           if (setClapSounds.p1Sound.HasValue)
           {
-            Plugin.Logger.LogDebug(
-              $"[Scramble Hitsounds]  P1  {setClapSounds.p1Sound.Value.filename} -> {scrambled[setClapSounds.p1Sound.Value.filename]}"
+            LogTo.Debug(
+              $"  P1  {setClapSounds.p1Sound.Value.filename} -> {scrambled[setClapSounds.p1Sound.Value.filename]}"
             );
             setClapSounds.p1Sound = new SoundDataStruct(scrambled[setClapSounds.p1Sound.Value.filename]);
           }
           if (setClapSounds.p2Sound.HasValue)
           {
-            Plugin.Logger.LogDebug(
-              $"[Scramble Hitsounds]  P2  {setClapSounds.p2Sound.Value.filename} -> {scrambled[setClapSounds.p2Sound.Value.filename]}"
+            LogTo.Debug(
+              $"  P2  {setClapSounds.p2Sound.Value.filename} -> {scrambled[setClapSounds.p2Sound.Value.filename]}"
             );
             setClapSounds.p2Sound = new SoundDataStruct(scrambled[setClapSounds.p2Sound.Value.filename]);
           }
           if (setClapSounds.cpuSound.HasValue)
           {
-            Plugin.Logger.LogDebug(
-              $"[Scramble Hitsounds]  CPU {setClapSounds.cpuSound.Value.filename} -> {scrambled[setClapSounds.cpuSound.Value.filename]}"
+            LogTo.Debug(
+              $"  CPU {setClapSounds.cpuSound.Value.filename} -> {scrambled[setClapSounds.cpuSound.Value.filename]}"
             );
             setClapSounds.cpuSound = new SoundDataStruct(scrambled[setClapSounds.cpuSound.Value.filename]);
           }

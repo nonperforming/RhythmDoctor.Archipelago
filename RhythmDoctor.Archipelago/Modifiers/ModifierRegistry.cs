@@ -9,10 +9,10 @@ internal static class ModifierRegistry
     if (_uidToModifier.ContainsKey(modifier.Uid))
     {
       // TODO: consider using custom exception
-      throw new Exception($"Trap '{modifier.Uid}' already registered");
+      throw new Exception($"Modifier '{modifier.Uid}' already registered");
     }
 
-    Plugin.Logger.LogInfo($"[{nameof(ModifierRegistry)}] Registering trap {modifier.Uid}");
+    LogTo.Information($"Registering modifier {modifier.Uid}");
     modifier.Initialize();
     _uidToModifier.Add(modifier.Uid, modifier);
   }
@@ -63,9 +63,7 @@ internal static class ModifierRegistry
 
     if (toAdd.Compatibility.blacklistedLevels.Contains(level))
     {
-      Plugin.Logger.LogDebug(
-        $"[{nameof(ModifierRegistry)}] Level {level} is incompatible with to add modifier {toAdd.Uid}"
-      );
+      LogTo.Debug($"Level {level} is incompatible with to add modifier {toAdd.Uid}");
       return false;
     }
 
@@ -98,16 +96,14 @@ internal static class ModifierRegistry
         other.Capabilities.Any(otherCapability => toAdd.Compatibility.blacklistedCapabilities.Contains(otherCapability))
       )
       {
-        Plugin.Logger.LogDebug(
-          $"[{nameof(ModifierRegistry)}] Capability of other is incompatible with to add modifier {toAdd.Uid}"
-        );
+        LogTo.Debug($"Capability of other is incompatible with to add modifier {toAdd.Uid}");
         return false;
       }
 
       // check if other uid is in blacklist
       if (toAdd.Compatibility.blacklistedModifierUids?.Contains(other.Uid) == true)
       {
-        Plugin.Logger.LogDebug($"[{nameof(ModifierRegistry)}] Other modifier has blacklisted modifier {toAdd.Uid}");
+        LogTo.Debug($"Other modifier has blacklisted modifier {toAdd.Uid}");
         return false;
       }
     }

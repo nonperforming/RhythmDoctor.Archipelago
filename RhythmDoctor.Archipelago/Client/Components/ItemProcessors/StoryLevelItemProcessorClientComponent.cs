@@ -5,7 +5,7 @@ internal class StoryLevelItemProcessorClientComponent : ItemProcessorClientCompo
   public override async Task Enable(StoryClient client, ArchipelagoSession session)
   {
     await base.Enable(client, session);
-    Plugin.Logger.LogInfo($"[{nameof(StoryLevelItemProcessorClientComponent)}] Enabled");
+    LogTo.Information($"[{nameof(StoryLevelItemProcessorClientComponent)}] Enabled");
     // TODO: CACHE
     // throw new NotImplementedException();
   }
@@ -18,8 +18,8 @@ internal class StoryLevelItemProcessorClientComponent : ItemProcessorClientCompo
     // Try to find if this level was cleared beforehand.
     if (!Bindings.LevelToStage.TryGetValue(level, out BaseStage? stage) && level != Level.RhythmWeightlifter)
     {
-      Plugin.Logger.LogWarning(
-        $"[{nameof(StoryLevelItemProcessorClientComponent)}] Level {level} was found but couldn't find related Stage."
+      LogTo.Warning(
+        $"Level {level} was found but couldn't find related Stage."
           + " Ignoring any prior progress; setting rank to Rank.NotFinished"
       );
       Persistence.SetLevelRank(level, Rank.NotFinished);
@@ -28,7 +28,7 @@ internal class StoryLevelItemProcessorClientComponent : ItemProcessorClientCompo
 
     // Normal level
     SetLevelBestRank(level, stage);
-    Plugin.Logger.LogInfo($"[{nameof(StoryLevelItemProcessorClientComponent)}] Handled level initial");
+    LogTo.Information("Handled level initial");
     return true;
   }
 
@@ -37,7 +37,7 @@ internal class StoryLevelItemProcessorClientComponent : ItemProcessorClientCompo
     if (!Bindings.ItemIdToLevel.TryGetValue(itemInfo.ItemId, out Level level))
       return false; // Not a level.
 
-    Plugin.Logger.LogInfo($"[{nameof(StoryLevelItemProcessorClientComponent)}] Handling standard level {level}");
+    LogTo.Information($"Handling standard level {level}");
 
     Persistence.SetLevelRank(level, Rank.NotFinished);
     return true;
@@ -52,7 +52,7 @@ internal class StoryLevelItemProcessorClientComponent : ItemProcessorClientCompo
   {
     if (level == Level.RhythmWeightlifter)
     {
-      Plugin.Logger.LogInfo($"[{nameof(StoryLevelItemProcessorClientComponent)}] Handling Rhythm Weightlifter");
+      LogTo.Information("Handling Rhythm Weightlifter");
       // TODO: set level rank for each of the 12 stages to cleared
       //   Plugin.Logger.LogInfo($"[{nameof(StoryLevelItemProcessorClientComponent)}] Handling Rhythm Weightlifter");
 
@@ -69,27 +69,23 @@ internal class StoryLevelItemProcessorClientComponent : ItemProcessorClientCompo
         if (weightlifterStagesCleared == 0)
           continue;
 
-        Plugin.Logger.LogInfo(
-          $"[{nameof(StoryLevelItemProcessorClientComponent)}] Unlocking Rhythm Weightlifter stages up to stage {weightlifterStagesCleared}"
-        );
+        LogTo.Information($"Unlocking Rhythm Weightlifter stages up to stage {weightlifterStagesCleared}");
         Persistence.SetRhythmWeightlifterLastLevelUnlocked(weightlifterStagesCleared);
         return;
       }
 
       // nothing cleared.
-      Plugin.Logger.LogInfo(
-        $"[{nameof(StoryLevelItemProcessorClientComponent)}] Couldn't find any Rhythm Weightlifter locations"
-      );
+      LogTo.Information("Couldn't find any Rhythm Weightlifter locations");
       return;
     }
 
     if (stage is null)
     {
-      Plugin.Logger.LogError($"Can't clear past {level} locations with null stage");
+      LogTo.Error($"Can't clear past {level} locations with null stage");
       return;
     }
 
-    Plugin.Logger.LogInfo($"[{nameof(StoryLevelItemProcessorClientComponent)}] Handling standard level");
+    LogTo.Information("Handling standard level");
     (Rank, long)[] stageLocationIds;
 
     switch (stage)

@@ -82,7 +82,7 @@ internal sealed class StoryClient : IDisposable
           if (State is ClientState.Recovering or ClientState.Disconnected)
             return;
 
-          Plugin.Logger.LogFatal($"[{nameof(StoryClient)}] Socket error {__exception} - {__message}");
+          LogTo.Fatal($"Socket error {__exception} - {__message}");
           // Must assume this is fatal: we can get a WebSocketException like 'The remote party closed the WebSocket connection without completing the close handshake.'
           State = ClientState.Disconnected;
           _ = Reconnect();
@@ -96,32 +96,30 @@ internal sealed class StoryClient : IDisposable
           if (State is ClientState.Recovering or ClientState.Disconnected)
             return;
 
-          Plugin.Logger.LogFatal($"[{nameof(StoryClient)}] Archipelago client closed ({__reason}), disposing...");
+          LogTo.Fatal($"Archipelago client closed ({__reason}), disposing...");
           State = ClientState.Disconnected;
           _ = Reconnect();
         }
       );
-      session.MessageLog.OnMessageReceived += (
-        __message => Plugin.Logger.LogInfo($"[{nameof(StoryClient)}] Received message \"{__message}\"")
-      );
+      session.MessageLog.OnMessageReceived += (__message => LogTo.Information($"Received message \"{__message}\""));
       session.Items.ItemReceived += (helper) =>
       {
         if (State == ClientState.Ready)
         {
           ItemInfo item = helper.DequeueItem();
-          Plugin.Logger.LogDebug($"[{nameof(StoryClient)}] Received item {item.ItemName} ({item.ItemId})...");
+          LogTo.Debug($"Received item {item.ItemName} ({item.ItemId})...");
           HandleItem(item);
         }
         else
         {
-          Plugin.Logger.LogDebug($"[{nameof(StoryClient)}] Not ready to handle items yet...");
+          LogTo.Trace("Not ready to handle items yet...");
         }
       };
     }
 
     ThrowIfNotReadyFor(ClientState.CreatingSession);
     State = ClientState.CreatingSession;
-    Plugin.Logger.LogInfo($"[{nameof(StoryClient)}] Creating Archipelago session to {LoginInformation.Uri}");
+    LogTo.Information($"Creating Archipelago session to {LoginInformation.Uri}");
 
     Session = ArchipelagoSessionFactory.CreateSession(LoginInformation.Uri);
     BindEvents(Session);
@@ -145,10 +143,11 @@ internal sealed class StoryClient : IDisposable
     // At this point Session is guaranteed to not be null
 
     State = ClientState.LoggingIn;
-    Plugin.Logger.LogInfo($"[{nameof(StoryClient)}] Connecting...");
+    LogTo.Information("Connecting...");
     // ReSharper disable once NullableWarningSuppressionIsUsed
     RoomInfoPacket roomInfo = await Session!.ConnectAsync();
-    Plugin.Logger.LogInfo($"[{nameof(StoryClient)}] Logging in...");
+    LogTo.Information($"Connected to seed {roomInfo.SeedName}");
+    LogTo.Information("Logging in...");
     // ReSharper disable once NullableWarningSuppressionIsUsed
     LoginResult loginResult = await Session!.LoginAsync(
       Bindings.GAME,
@@ -186,7 +185,7 @@ internal sealed class StoryClient : IDisposable
     Persistence.slotPrefs[Configuration.GetSlotToUse()].dict.Clear();
 
     // Apply necessary patches.
-    Plugin.Logger.LogInfo($"[{nameof(StoryClient)}] Applying post-login patches");
+    LogTo.Information("Applying post-login patches");
     PatchHelper.ApplyPatches(PatchHelper.PATCH_ID_POST_LOGIN, PostLoginPatches);
     PatchHelper.ApplyPatches(PatchHelper.PATCH_ID_SLEEVE_PAINT, typeof(LockSleevePaintPatch));
 
@@ -220,7 +219,7 @@ internal sealed class StoryClient : IDisposable
     if (tries != 0)
     {
       int delay = Configuration.GetAutoReconnectDelay();
-      Plugin.Logger.LogInfo($"[{nameof(StoryClient)}] Waiting {delay}ms before retrying...");
+      LogTo.Information($"Waiting {delay}ms before retrying...");
       await Task.Delay(TimeSpan.FromMilliseconds(delay));
     }
 
@@ -241,13 +240,13 @@ internal sealed class StoryClient : IDisposable
       if (maxTries == -1)
         maxTries = Configuration.GetAutoReconnectMaxRetries();
 
-      Plugin.Logger.LogWarning($"[{nameof(StoryClient)}] Attemping to reconnect (try {tries}/{maxTries})...");
+      LogTo.Warning($"Attemping to reconnect (try {tries}/{maxTries})...");
 
       // TODO: do not duplicate
-      Plugin.Logger.LogInfo($"[{nameof(StoryClient)}] Reconnecting...");
+      LogTo.Information("Reconnecting...");
       // ReSharper disable once NullableWarningSuppressionIsUsed
       RoomInfoPacket roomInfo = await Session!.ConnectAsync();
-      Plugin.Logger.LogInfo($"[{nameof(StoryClient)}] Reconnected to {roomInfo.SeedName}; logging in...");
+      LogTo.Information($"Reconnected to {roomInfo.SeedName}; logging in...");
       // ReSharper disable once NullableWarningSuppressionIsUsed
       LoginResult loginResult = await Session!.LoginAsync(
         Bindings.GAME,
@@ -261,29 +260,27 @@ internal sealed class StoryClient : IDisposable
       {
         if (tries >= maxTries)
         {
-          Plugin.Logger.LogFatal($"[{nameof(StoryClient)}] Unable to reconnect, considering situation unsalvagable...");
+          LogTo.Fatal("Unable to reconnect, considering situation unsalvagable...");
           Plugin.ToExecuteOnMainThread.Enqueue(Dispose);
           return loginResult;
         }
-        Plugin.Logger.LogWarning($"[{nameof(StoryClient)}] Login failed, retrying...");
+        LogTo.Warning("Login failed, retrying...");
         return await Reconnect(tries, maxTries);
       }
 
       // Success!
-      Plugin.Logger.LogInfo($"[{nameof(StoryClient)}] Reconnect succeeded!");
+      LogTo.Information("Reconnect succeeded!");
 
       // Skip past all the items we've previously received...
-      Plugin.Logger.LogInfo($"[{nameof(StoryClient)}] Skipping previously received items");
+      LogTo.Information("Skipping previously received items");
       for (int i = 0; i < _lastReceivedItemIndex; i++)
       {
         ItemInfo item = Session.Items.DequeueItem();
-        Plugin.Logger.LogDebug(
-          $"[{nameof(StoryClient)}] Skipping processing {item.ItemName} ({item.ItemId}), idx {i}/{_lastReceivedItemIndex}"
-        );
+        LogTo.Debug($"Skipping processing {item.ItemName} ({item.ItemId}), idx {i}/{_lastReceivedItemIndex}");
       }
 
       // Need to process new items
-      Plugin.Logger.LogInfo($"[{nameof(StoryClient)}] Processing new items");
+      LogTo.Information("Processing new items");
       while (Session.Items.Any())
         HandleItem(Session.Items.DequeueItem());
 
@@ -297,7 +294,7 @@ internal sealed class StoryClient : IDisposable
     }
     catch (Exception exception)
     {
-      Plugin.Logger.LogError(exception);
+      LogTo.Error(exception.ToString());
       return await Reconnect(tries, maxTries);
     }
   }
@@ -309,7 +306,7 @@ internal sealed class StoryClient : IDisposable
     // At this point Session is guaranteed to not be null.
 
     // Process all previously received items...
-    Plugin.Logger.LogInfo($"[{nameof(StoryClient)}] Receiving items...");
+    LogTo.Information("Receiving items...");
     State = ClientState.ReceivingPriorItems;
 
     // ReSharper disable once NullableWarningSuppressionIsUsed
@@ -335,9 +332,7 @@ internal sealed class StoryClient : IDisposable
 
   private void HandleInitialItem(ItemInfo itemInfo)
   {
-    Plugin.Logger.LogDebug(
-      $"[{nameof(StoryClient)}] Processing item initially {itemInfo.ItemName} ({itemInfo.ItemId})"
-    );
+    LogTo.Debug($"Processing item initially {itemInfo.ItemName} ({itemInfo.ItemId})");
     foreach (ItemProcessorClientComponent itemProcessorClientComponent in ItemProcessorComponents)
     {
       if (itemProcessorClientComponent.HandleItemInitial(itemInfo))
@@ -348,7 +343,7 @@ internal sealed class StoryClient : IDisposable
 
   private void HandleItem(ItemInfo itemInfo)
   {
-    Plugin.Logger.LogDebug($"[{nameof(StoryClient)}] Processing item {itemInfo.ItemName} ({itemInfo.ItemId})");
+    LogTo.Debug($"Processing item {itemInfo.ItemName} ({itemInfo.ItemId})");
     foreach (ItemProcessorClientComponent itemProcessorClientComponent in ItemProcessorComponents)
     {
       if (itemProcessorClientComponent.HandleItem(itemInfo))
@@ -357,8 +352,8 @@ internal sealed class StoryClient : IDisposable
         return;
       }
     }
-    Plugin.Logger.LogWarning(
-      $"[{nameof(StoryClient)}] Item '{itemInfo.ItemName}' (ID: {itemInfo.ItemId}) went through all processors without being processed!"
+    LogTo.Warning(
+      $"Item '{itemInfo.ItemName}' (ID: {itemInfo.ItemId}) went through all processors without being processed!"
     );
     _lastReceivedItemIndex = Session!.Items.Index;
   }
@@ -382,7 +377,7 @@ internal sealed class StoryClient : IDisposable
       case ClientState.LoggingIn:
         if (Session is null)
         {
-          Plugin.Logger.LogError($"[{nameof(StoryClient)}] Cannot log in without creating session beforehand");
+          LogTo.Error("Cannot log in without creating session beforehand");
           throw new InvalidOperationException("Cannot log in without creating session beforehand");
         }
         break;
@@ -391,24 +386,24 @@ internal sealed class StoryClient : IDisposable
       case ClientState.ReceivingPriorItems:
         if (Session is null)
         {
-          Plugin.Logger.LogError($"[{nameof(StoryClient)}] Cannot recieve prior items in without a session");
+          LogTo.Error("Cannot recieve prior items in without a session");
           throw new InvalidOperationException("Cannot receieve prior items without a session");
         }
         if (State != ClientState.LoggedIn)
         {
-          Plugin.Logger.LogError($"[{nameof(StoryClient)}] Cannot recieve prior items in while logged out");
+          LogTo.Error("Cannot recieve prior items in while logged out");
           throw new InvalidOperationException("Cannot receieve prior items while logged out");
         }
         break;
       case ClientState.Recovering:
         // if (State == ClientState.Recovering)
         // {
-        //   Plugin.Logger.LogError($"[{nameof(StoryClient)}] Already recovering");
+        //   LogTo.Error("Already recovering");
         //   throw new InvalidOperationException("Already recovering");
         // }
         break;
       default:
-        Plugin.Logger.LogError($"[{nameof(StoryClient)}] !?? wantToGoToState {wantToGoToState}");
+        LogTo.Error("!?? wantToGoToState {wantToGoToState}");
         throw new ArgumentOutOfRangeException(nameof(wantToGoToState), wantToGoToState, null);
     }
   }
@@ -420,13 +415,13 @@ internal sealed class StoryClient : IDisposable
   {
     if (State == ClientState.Disposed)
     {
-      Plugin.Logger.LogWarning($"[{nameof(StoryClient)}] Attempted to dispose already disposed client");
+      LogTo.Warning("Attempted to dispose already disposed client");
       return;
     }
 
     if (Session?.Socket is not null && Session.Socket.Connected)
     {
-      Plugin.Logger.LogInfo($"[{nameof(StoryClient)}] Disconnecting from Archipelago...");
+      LogTo.Information("Disconnecting from Archipelago...");
       Task.Run(Session.Socket.DisconnectAsync);
     }
 

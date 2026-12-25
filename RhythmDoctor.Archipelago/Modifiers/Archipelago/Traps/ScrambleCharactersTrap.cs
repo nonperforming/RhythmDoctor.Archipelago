@@ -71,10 +71,10 @@ internal class ScrambleCharactersTrap : ModifierPatch<ScrambleCharactersTrap>, I
       scrambled[originalCharacter] = randomizeTo;
     }
 
-    Plugin.Logger.LogDebug($"[{nameof(ScrambleCharactersTrap)}] Randomized characters:");
+    LogTo.Debug("Randomized characters:");
     foreach ((Character originalCharacter, Character randomizedCharacter) in scrambled)
     {
-      Plugin.Logger.LogDebug($"[{nameof(ScrambleCharactersTrap)}]  {originalCharacter} -> {randomizedCharacter}");
+      LogTo.Debug($"  {originalCharacter} -> {randomizedCharacter}");
     }
   }
 
@@ -85,7 +85,7 @@ internal class ScrambleCharactersTrap : ModifierPatch<ScrambleCharactersTrap>, I
     [HarmonyPostfix]
     private static void ModifyCharacterDataPatch(RDLevelData __result)
     {
-      Plugin.Logger.LogDebug("[Scramble Characters] Modifying MakeRow and ChangeCharacter level events");
+      LogTo.Debug("Modifying MakeRow and ChangeCharacter level events");
 
       foreach (LevelEvent_Base levelEvent in __result.levelEvents)
       {
@@ -96,9 +96,7 @@ internal class ScrambleCharactersTrap : ModifierPatch<ScrambleCharactersTrap>, I
             continue;
           }
 
-          Plugin.Logger.LogDebug(
-            $"[{nameof(ScrambleCharactersTrap)}] ChangeCharacter custom method: {callCustomMethod.methodName}"
-          );
+          LogTo.Debug($"ChangeCharacter custom method: {callCustomMethod.methodName}");
 
           string changeToString = callCustomMethod
             .methodName.Replace("ChangeCharacterSmooth(str:", "", StringComparison.Ordinal)
@@ -112,7 +110,7 @@ internal class ScrambleCharactersTrap : ModifierPatch<ScrambleCharactersTrap>, I
             randomized.ToString(),
             StringComparison.Ordinal
           );
-          Plugin.Logger.LogDebug($"[{nameof(ScrambleCharactersTrap)}] Character changed to: {randomized}");
+          LogTo.Debug($"Character changed to: {randomized}");
         }
       }
       foreach (LevelEvent_MakeDecorationBase makeDecoration in __result.decorations)
@@ -130,7 +128,7 @@ internal class ScrambleCharactersTrap : ModifierPatch<ScrambleCharactersTrap>, I
 
           Character old = spriteEvent.character;
           Character scrambledCharacter = scrambled[spriteEvent.character];
-          Plugin.Logger.LogDebug($"[{nameof(ScrambleCharactersTrap)}] Character deco {old} -> {scrambledCharacter}");
+          LogTo.Debug($"Character deco {old} -> {scrambledCharacter}");
           spriteEvent.character = scrambledCharacter;
         }
       }
@@ -140,9 +138,7 @@ internal class ScrambleCharactersTrap : ModifierPatch<ScrambleCharactersTrap>, I
     [HarmonyPrefix]
     private static void ModifyMakeRowPatch(ref Character character)
     {
-      Plugin.Logger.LogDebug(
-        $"[{nameof(ScrambleCharactersTrap)}] Modifying MakeRow method from {character} to {scrambled[character]}"
-      );
+      LogTo.Debug($"Modifying MakeRow method from {character} to {scrambled[character]}");
       character = scrambled[character];
     }
 
@@ -150,9 +146,7 @@ internal class ScrambleCharactersTrap : ModifierPatch<ScrambleCharactersTrap>, I
     [HarmonyPrefix]
     private static void ModifyChangeCharacterPatch(ref Character newChar)
     {
-      Plugin.Logger.LogDebug(
-        $"[{nameof(ScrambleCharactersTrap)}] Modifying ChangeCharacter method from {newChar} to {scrambled[newChar]}"
-      );
+      LogTo.Debug($"Modifying ChangeCharacter method from {newChar} to {scrambled[newChar]}");
       newChar = scrambled[newChar];
     }
 
@@ -165,7 +159,7 @@ internal class ScrambleCharactersTrap : ModifierPatch<ScrambleCharactersTrap>, I
       {
         Character randomized = scrambled[toRandomize];
         string scrambledTo = randomized.ToString();
-        Plugin.Logger.LogDebug($"[Scramble Characters] Modifying portrait from {toRandomize} to {scrambledTo}");
+        LogTo.Debug($"Modifying portrait from {toRandomize} to {scrambledTo}");
         fullName = fullName.Replace(character, scrambledTo, StringComparison.Ordinal);
       }
     }

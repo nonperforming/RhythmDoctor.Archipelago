@@ -13,10 +13,10 @@ internal static class ArchipelagoLoginPatch
   {
     // TODO: Need to change applicable text on LevelDetail
 
-    Plugin.Logger.LogInfo("Renaming custom level ward items");
+    LogTo.Information("Renaming custom level ward items");
 
     #region Rename LED sign
-    Plugin.Logger.LogInfo("Renaming LED sign");
+    LogTo.Information("Renaming LED sign");
     GameObject.Find("Canvas/Ward Container/LEDSign Container/WardTitle Text").GetComponent<Text>().text = RDString.Get(
       "archipelago.connectScreenTitle"
     );
@@ -29,7 +29,7 @@ internal static class ArchipelagoLoginPatch
     #endregion
 
     #region Rename and delete ward options
-    Plugin.Logger.LogInfo("Renaming ward options");
+    LogTo.Information("Renaming ward options");
     // Get WardOptions
     scnCLS.WardOption libraryOption = __instance.wardOptions.Find(wardOption =>
       wardOption.name == scnCLS.WardOptionName.Library
@@ -58,7 +58,7 @@ internal static class ArchipelagoLoginPatch
     else
     {
       // Player has connected to AP before, show Reconnect button
-      Plugin.Logger.LogInfo($"[{nameof(ArchipelagoLoginPatch)}] Renaming Library to Reconnect option");
+      LogTo.Information("Renaming Library to Reconnect option");
       // WardOption.rect returns LibrarySign Container.
       // Library Tab/LibrarySign Container/Button/Text
       Transform reconnectButtonObject = libraryOption.rect.Find("Button");
@@ -80,7 +80,7 @@ internal static class ArchipelagoLoginPatch
     #endregion
 
     #region Import to Archipelago option
-    Plugin.Logger.LogInfo($"[{nameof(ArchipelagoLoginPatch)}] Renaming Import to Archipelago option");
+    LogTo.Information("Renaming Import to Archipelago option");
     // WardOption.rect returns ImportSign Container.
     // ImportLevels/ImportSign Container/Button/Text
     Transform importButtonObject = importOption.rect.Find("Button");
@@ -94,7 +94,7 @@ internal static class ArchipelagoLoginPatch
     #endregion
 
     #region Hiding other Install Levels options
-    //Plugin.Logger.LogInfo("Hiding other install levels options");
+    //LogTo.Information("Hiding other install levels options");
     //GameObject draggableContent = GameObject.Find("/Canvas/LevelImporter/screen/Contents/Draggable Content");
     //draggableContent.transform.GetChild(0).gameObject.SetActive(false); // notDraggableInstructions
     //draggableContent.transform.GetChild(1).gameObject.SetActive(false); // draggableInstructions
@@ -102,7 +102,7 @@ internal static class ArchipelagoLoginPatch
     //draggableContent.transform.GetChild(3).gameObject.SetActive(true); // AddURL Button
     #endregion
 
-    Plugin.Logger.LogInfo("Disabling DragAndDrop");
+    LogTo.Information("Disabling DragAndDrop");
     __instance.levelImporter.dragAndDrop.SetActive(false);
 
     // Fix UI breaking after changing selection
@@ -120,9 +120,7 @@ internal static class ArchipelagoLoginPatch
     LoginInformation? loginInformation = Configuration.PriorLoginInformation;
     if (!loginInformation.HasValue)
     {
-      Plugin.Logger.LogWarning(
-        $"[{nameof(ArchipelagoLoginPatch)}] Somehow activated Reconnect button with no/invalid login information!! Ignoring..."
-      );
+      LogTo.Warning("Somehow activated Reconnect button with no/invalid login information!! Ignoring...");
       return;
     }
 
@@ -148,7 +146,7 @@ internal static class ArchipelagoLoginPatch
     // TODO: Show appropriate errors rather than silently failing
 
     #region Lock input
-    Plugin.Logger.LogInfo("Locking input");
+    LogTo.Information("Locking input");
     __instance.cls.CLSPlaySound("sndImportInstallButtonClick");
     __instance.ToggleInsertUrlContainer(false);
     __instance.CurrentContentName = LevelImporter.ContentName.Installing;
@@ -170,11 +168,11 @@ internal static class ArchipelagoLoginPatch
       .GetComponent<Text>()
       .text;
     string[] text = rawText.Split('\n').Select(text => text.Trim()).ToArray();
-    Plugin.Logger.LogInfo($"Input: '{text.Join()}' (raw: {Convert.ToBase64String(Encoding.UTF8.GetBytes(rawText))})");
+    LogTo.Information($"Input: '{text.Join()}' (raw: {Convert.ToBase64String(Encoding.UTF8.GetBytes(rawText))})");
 
     if (text.Length < 2)
     {
-      Plugin.Logger.LogError("URL or Name not input, bailing out");
+      LogTo.Error("URL or Name not input, bailing out");
       // URL or Name are not present, bail out
       __instance.CurrentContentName = LevelImporter.ContentName.LevelsInstalled;
       __instance.cls.CLSPlaySound("sndImportInstallFinish");
@@ -200,18 +198,18 @@ internal static class ArchipelagoLoginPatch
     {
       // No password given.
     }
-    Plugin.Logger.LogInfo($"URL: {url}, Slot name: {name}");
+    LogTo.Information($"URL: {url}, Slot name: {name}");
 
     if (url.IsNullOrWhiteSpace() || name.IsNullOrWhiteSpace())
     {
       // Invalid information, bail out
-      Plugin.Logger.LogError("Invalid information, bailing out");
+      LogTo.Error("Invalid information, bailing out");
       goto BailOut;
     }
 
     // FIXME: When AP.NET supports secure websockets, change to WSS
     // Attempt to log in with the information given.
-    Plugin.Logger.LogInfo($"[{nameof(ArchipelagoLoginPatch)}] Creating client");
+    LogTo.Information("Creating client");
     // TODO: use URIs. `new Uri($"ws://{url}")` likes throwing errors..
     LoginInformation loginInformation = new(Mode.Main, url, name, password);
     Configuration.PriorLoginInformation = loginInformation;
@@ -228,16 +226,14 @@ internal static class ArchipelagoLoginPatch
         // ReSharper disable once NullableWarningSuppressionIsUsed
         ? login.Exception!.ToString()
         : "false";
-      Plugin.Logger.LogError(
-        $"[{nameof(ArchipelagoLoginPatch)}] Login has cancelled or faulted (cancel: {login.IsCanceled} / fault: {fault})"
-      );
+      LogTo.Error($"Login has cancelled or faulted (cancel: {login.IsCanceled} / fault: {fault})");
       goto Failure;
     }
 
     switch (login.Result)
     {
       case LoginSuccessful:
-        Plugin.Logger.LogInfo($"[{nameof(ArchipelagoLoginPatch)}] Logged in!");
+        LogTo.Information("Logged in!");
         __instance.cls.CLSPlaySound("sndImportInstallFinish");
         yield return null;
 
@@ -248,17 +244,15 @@ internal static class ArchipelagoLoginPatch
         Plugin.StoryClient.StartPlay();
         yield break;
       case LoginFailure fail:
-        Plugin.Logger.LogError(
-          $"Got LoginFailure: {string.Join(", ", fail.ErrorCodes)} / {string.Join(", ", fail.Errors)}"
-        );
+        LogTo.Error($"Got LoginFailure: {string.Join(", ", fail.ErrorCodes)} / {string.Join(", ", fail.Errors)}");
         goto Failure;
     }
 
-    Plugin.Logger.LogWarning("Got to the end of OverrideInstallButtonPatch - this should never happen!");
+    LogTo.Warning("Got to the end of OverrideInstallButtonPatch - this should never happen!");
     yield break;
     // csharpier-ignore-start
     Failure:
-      Plugin.Logger.LogError("Login failed (Login)");
+      LogTo.Error("Login failed (Login)");
       UnapplyPatchesPatch.TearDownClientPluginPatch();
       // ReSharper disable once ConstantConditionalAccessQualifier
       Plugin.StoryClient?.Dispose();
@@ -291,7 +285,7 @@ internal static class ArchipelagoLoginPatch
       case scnCLS.WardOptionName.Library:
       case scnCLS.WardOptionName.OpenSteamWorkshop:
         // It should not be possible to select these, but just in case.
-        Plugin.Logger.LogWarning("Library/Steam Workshop selected in Archipelago login screen");
+        LogTo.Warning("Library/Steam Workshop selected in Archipelago login screen");
         return;
       default:
         // Exit or import options

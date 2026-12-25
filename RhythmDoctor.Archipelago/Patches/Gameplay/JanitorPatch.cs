@@ -19,12 +19,12 @@ internal static class JanitorPatch
 
     if (currentSelectableObject == null)
     {
-      Plugin.Logger.LogWarning("Current selectable object is null");
+      LogTo.Warning("Current selectable object is null");
       return;
     }
     if (currentSelectableObject.action != "talkToJanitor")
     {
-      Plugin.Logger.LogDebug("Current selectable object's action is not talkToJanitor");
+      LogTo.Debug("Current selectable object's action is not talkToJanitor");
       return;
     }
 
@@ -32,7 +32,7 @@ internal static class JanitorPatch
     // Load the custom level ward, add our custom options, and delete the old options
     // __runOriginal = false;
     // TODO: Implement janitor menu patch. (additional comment to show on TODO plugins)
-    Plugin.Logger.LogError("TODO: Implement janitor menu patch");
+    LogTo.Error("TODO: Implement janitor menu patch");
   }
 
   [HarmonyPatch(nameof(scnLevelSelect.ShowRanksText))]
@@ -43,17 +43,17 @@ internal static class JanitorPatch
     {
       // This can be due to selecting a character/stage - in which case selectableObject will return null
       //  when trying to cast to SelectableObject
-      Plugin.Logger.LogDebug("Selectable entities is null");
+      LogTo.Debug("Selectable entities is null");
       return;
     }
 
     if (!selectableObject.id.StartsWith("TalkToJanitor"))
     {
-      Plugin.Logger.LogDebug("Selected object is not Janitor, doing nothing");
+      LogTo.Debug("Selected object is not Janitor, doing nothing");
       return;
     }
 
-    Plugin.Logger.LogDebug("Overriding Janitor text");
+    LogTo.Debug("Overriding Janitor text");
     __runOriginal = false;
 
     __instance.ChangeTextOutline(RDConstants.data.levelSelect_notPassedLevelTextOutline);
@@ -70,7 +70,7 @@ internal static class JanitorPatch
   [HarmonyPrefix]
   private static void PlaceJanitorPatch(ref bool __runOriginal)
   {
-    Plugin.Logger.LogDebug("Bypassing PlaceJanitor");
+    LogTo.Debug("Bypassing PlaceJanitor");
     __runOriginal = false;
   }
 
@@ -85,7 +85,7 @@ internal static class JanitorPatch
   [HarmonyPrefix]
   private static void HideJanitorPatch(ref bool __runOriginal)
   {
-    Plugin.Logger.LogWarning("Bypassing HideJanitor. This should never be called assuming PlaceJanitor was bypassed!");
+    LogTo.Warning("Bypassing HideJanitor. This should never be called assuming PlaceJanitor was bypassed!");
     __runOriginal = false;
   }
   #endregion

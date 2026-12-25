@@ -16,7 +16,7 @@ internal class RegularStage : BaseStage
 
   internal override IEnumerable<long> GetLocationsToClear(Rank rank)
   {
-    Plugin.Logger.LogDebug($"Getting locations to clear for rank {rank.internalValue}");
+    LogTo.Debug($"Getting locations to clear for rank {rank.internalValue}");
 
     // Higher ranks match first so we can `goto` lower ranks
     List<long> ids = new();

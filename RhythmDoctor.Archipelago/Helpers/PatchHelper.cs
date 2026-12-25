@@ -30,19 +30,19 @@ internal static class PatchHelper
 
   internal static void ApplyPatches(string id, params IEnumerable<Type> patches)
   {
-    Plugin.Logger.LogInfo($"[{nameof(PatchHelper)}] Applying patches as {id}");
+    LogTo.Information($"Applying patches as {id}");
     Harmony harmony = new(id);
 
     foreach (Type patch in patches)
     {
-      Plugin.Logger.LogInfo($"[{nameof(PatchHelper)}] Applying {patch.Name}");
+      LogTo.Information($"Applying {patch.Name}");
       harmony.PatchAll(patch);
     }
   }
 
   internal static void ApplyAlwaysActivePatches()
   {
-    Plugin.Logger.LogInfo($"[{nameof(PatchHelper)}] Applying always active patches");
+    LogTo.Information("Applying always active patches");
     ApplyPatches(PATCH_ID_ALWAYS_ACTIVE, AlwaysActivePatches);
   }
 
@@ -50,7 +50,7 @@ internal static class PatchHelper
 
   internal static void UnapplyPostLoginPatches()
   {
-    Plugin.Logger.LogInfo($"[{nameof(PatchHelper)}] Unapplying post-login patches");
+    LogTo.Information("Unapplying post-login patches");
     Harmony.UnpatchID(PATCH_ID_POST_LOGIN);
     Harmony.UnpatchID(PATCH_ID_SLEEVE_PAINT);
   }
@@ -58,20 +58,20 @@ internal static class PatchHelper
 #if DEBUG
   internal static void UnapplyDebugPatches()
   {
-    Plugin.Logger.LogInfo($"[{nameof(PatchHelper)}] Unapplying debug patches");
+    LogTo.Information("Unapplying debug patches");
     Harmony.UnpatchID(PATCH_ID_DEBUG);
   }
 #endif
 
   internal static void ApplyArchipelagoMenuPatch()
   {
-    Plugin.Logger.LogInfo($"[{nameof(PatchHelper)}] Applying Archipelago menu patch");
+    LogTo.Information("Applying Archipelago menu patch");
     Harmony.CreateAndPatchAll(typeof(ArchipelagoLoginPatch), PATCH_ID_ARCHIPELAGO_MENU);
   }
 
   internal static void UnapplyArchipelagoMenuPatch()
   {
-    Plugin.Logger.LogInfo("Unapplying Archipelago menu patch");
+    LogTo.Information("Unapplying Archipelago menu patch");
     Harmony.UnpatchID(PATCH_ID_ARCHIPELAGO_MENU);
   }
 

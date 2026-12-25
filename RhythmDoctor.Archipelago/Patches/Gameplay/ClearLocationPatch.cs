@@ -18,7 +18,7 @@ internal static class ClearStoryLocationPatch
   private static void ScoutItemsSentPatch(LevelBase __instance)
 #pragma warning restore HARMONIZE001
   {
-    Plugin.Logger.LogDebug($"Scouting locations to send for {scnGame.internalIdentifier}");
+    LogTo.Debug($"Scouting locations to send for {scnGame.internalIdentifier}");
     ItemsToSend.Clear();
     JustSentLocations = [];
 
@@ -26,7 +26,7 @@ internal static class ClearStoryLocationPatch
     // the locations they clear when they pass the level (replace the rank text)
     if (!Enum.TryParse(scnGame.internalIdentifier, out Level level))
     {
-      Plugin.Logger.LogError($"Couldn't find Level. Level identifier: {scnGame.internalIdentifier}");
+      LogTo.Error($"Couldn't find Level. Level identifier: {scnGame.internalIdentifier}");
       return;
     }
 
@@ -117,7 +117,7 @@ internal static class ClearStoryLocationPatch
     // TODO: Need to check if this works with narration.
     if (!ItemsToSend.Any())
     {
-      Plugin.Logger.LogWarning("Couldn't get items sent, possibly due to a network issue.");
+      LogTo.Warning("Couldn't get items sent, possibly due to a network issue.");
       __instance.description.text = $"<color=red>{RDString.Get("archipelago.rankscreen.error")}</color>";
     }
     else
@@ -129,7 +129,7 @@ internal static class ClearStoryLocationPatch
         )
         .ToArray();
 
-      Plugin.Logger.LogDebug($"IDs: {string.Join(", ", ids)} (of which {string.Join(", ", newLocations)} are new)");
+      LogTo.Debug($"IDs: {string.Join(", ", ids)} (of which {string.Join(", ", newLocations)} are new)");
 
       // TODO: It'd be nice to show which rank sent what item.
 
@@ -152,7 +152,7 @@ internal static class ClearStoryLocationPatch
       {
         if (!ItemsToSend.TryGetValue(id, out ScoutedItemInfo? itemInfo))
         {
-          Plugin.Logger.LogWarning(
+          LogTo.Warning(
             $"Could not get scouted item information for location ID {id}. "
               + "This is normal if this ID is tied to a Perfect rank, "
               + "and Perfect locations are disabled."
@@ -223,7 +223,7 @@ internal static class ClearStoryLocationPatch
 
     if (!ItemsToSend.Any())
     {
-      Plugin.Logger.LogWarning("Couldn't get items sent, possibly due to a network issue.");
+      LogTo.Warning("Couldn't get items sent, possibly due to a network issue.");
       __instance.game.statusText.SetStatusText(
         RDString.Get("archipelago.rankscreen.error"),
         Color.red,
@@ -237,7 +237,7 @@ internal static class ClearStoryLocationPatch
           !Plugin.StoryClient.Session.Locations.AllLocationsChecked.Contains(id) || JustSentLocations.Contains(id)
         )
         .ToArray();
-      Plugin.Logger.LogDebug($"IDs: {string.Join(", ", ids)} (of which {string.Join(", ", newLocations)} are new)");
+      LogTo.Debug($"IDs: {string.Join(", ", ids)} (of which {string.Join(", ", newLocations)} are new)");
 
       if (!ids.Any())
       {
@@ -266,7 +266,7 @@ internal static class ClearStoryLocationPatch
       // Room 1, Row 2 - Cole Brew
       // At this point, any trap will be unapplied,
       //  so we do not need to worry about Scramble Characters re-scrambling Cole.
-      Plugin.Logger.LogInfo("Setting Room 1, Row 2 to Cole");
+      LogTo.Information("Setting Room 1, Row 2 to Cole");
       __instance.game.rows[1].ent.character.ChangeCharacter(Character.HoodieBoy);
     }
   }
@@ -294,7 +294,7 @@ internal static class ClearStoryLocationPatch
     )
 #pragma warning restore Harmony003
     {
-      Plugin.Logger.LogInfo("Setting goal achieved - Helping Hands");
+      LogTo.Information("Setting goal achieved - Helping Hands");
       // TODO: if already goaled, show message.
       Plugin.StoryClient.Session.SetGoalAchieved();
     }
@@ -315,8 +315,8 @@ internal static class ClearStoryLocationPatch
         // If we aren't above the minimum rank, bail.
         if (minimumRank > otherRank.ToNormal())
         {
-          Plugin.Logger.LogDebug(
-            $"[{nameof(CustomClearLocationPatch)}] Clear All with {minimumRank} not done yet: {otherLevel} below minimum rank (has {otherRank} -> {otherRank.ToNormal()})"
+          LogTo.Debug(
+            $"Clear All with {minimumRank} not done yet: {otherLevel} below minimum rank (has {otherRank} -> {otherRank.ToNormal()})"
           );
           clearedAll = false;
           break;
@@ -325,9 +325,7 @@ internal static class ClearStoryLocationPatch
 
       if (clearedAll)
       {
-        Plugin.Logger.LogInfo(
-          $"[{nameof(CustomClearLocationPatch)}] Setting goal achieved - Cleared all with {minimumRank}"
-        );
+        LogTo.Information($"Setting goal achieved - Cleared all with {minimumRank}");
         Plugin.StoryClient.Session.SetGoalAchieved();
         // TODO: if already goaled, show message.
       }
@@ -336,9 +334,7 @@ internal static class ClearStoryLocationPatch
     bool clearedNewLocation = ids.Any(id => !Plugin.StoryClient.Session.Locations.AllLocationsChecked.Contains(id));
     if (clearedNewLocation)
     {
-      Plugin.Logger.LogInfo(
-        $"[{nameof(CustomClearLocationPatch)}] Cleared new locations! Updating cleared modifiers and sending checks ({ids.Join()})..."
-      );
+      LogTo.Information($"Cleared new locations! Updating cleared modifiers and sending checks ({ids.Join()})...");
       JustSentLocations = ids.Where(id => !Plugin.StoryClient.Session.Locations.AllLocationsChecked.Contains(id))
         .ToArray();
       Task.Run(() => Plugin.StoryClient.Session.Locations.CompleteLocationChecksAsync(ids.ToArray()));
@@ -354,23 +350,23 @@ internal static class ClearStoryLocationPatch
 
   private static IEnumerator ScoutLocationChecks(long[] ids, int retries = 0)
   {
-    Plugin.Logger.LogInfo($"Scouting location checks for ids {string.Join(", ", ids)}... (try {retries})");
+    LogTo.Information($"Scouting location checks for ids {string.Join(", ", ids)}... (try {retries})");
     Task<Dictionary<long, ScoutedItemInfo>> scout = Task.Run(() =>
       Plugin.StoryClient.Session.Locations.ScoutLocationsAsync(HintCreationPolicy.None, ids)
     );
     yield return new WaitUntil(() => scout.IsCompleted);
-    Plugin.Logger.LogInfo("Completed scouting");
+    LogTo.Information("Completed scouting");
 
     if (!scout.IsCompletedSuccessfully)
     {
       if (retries >= 3)
       {
-        Plugin.Logger.LogError($"Couldn't scout locations - on try #{retries}, retrying");
+        LogTo.Error($"Couldn't scout locations - on try #{retries}, retrying");
         Plugin.Instance.StartCoroutine(ScoutLocationChecks(ids, retries + 1));
         yield break;
       }
 
-      Plugin.Logger.LogError("Couldn't scout locations");
+      LogTo.Error("Couldn't scout locations");
       yield break;
     }
 
@@ -381,7 +377,7 @@ internal static class ClearStoryLocationPatch
   {
     if (!Enum.TryParse(scnGame.internalIdentifier, out Level level))
     {
-      Plugin.Logger.LogError($"Couldn't find Level. Level identifier: {scnGame.internalIdentifier}");
+      LogTo.Error($"Couldn't find Level. Level identifier: {scnGame.internalIdentifier}");
       Plugin.StoryClient.ModifierManagerComponent.ReturnActiveModifiersToQueue();
       throw new ArgumentOutOfRangeException($"Couldn't find level {scnGame.internalIdentifier}");
     }
@@ -395,10 +391,10 @@ internal static class ClearStoryLocationPatch
 #pragma warning disable Harmony003
   private static IEnumerable<long> GetStageLocationIDsToClear(Level level, Rank rank)
   {
-    Plugin.Logger.LogDebug("Getting locations to clear");
+    LogTo.Debug("Getting locations to clear");
 
     IEnumerable<long> ids = Bindings.LevelToStage[level].GetLocationsToClear(rank);
-    Plugin.Logger.LogDebug($"Stage to clear: {level} with rank {rank.internalValue} ({string.Join(", ", ids)})");
+    LogTo.Debug($"Stage to clear: {level} with rank {rank.internalValue} ({string.Join(", ", ids)})");
 
     return ids;
   }

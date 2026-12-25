@@ -21,13 +21,13 @@ internal sealed class ArchipelagoModifierManagerClientComponent
   internal ArchipelagoModifierManagerClientComponent()
     : base(false)
   {
-    Plugin.Logger.LogInfo($"[{nameof(ArchipelagoModifierManagerClientComponent)}] Binding level deselect event");
+    LogTo.Information("Binding level deselect event");
     Events.Instance.LevelDeselected += OnLevelDeselected;
   }
 
   private void OnLevelDeselected(object _, EventArgs _1)
   {
-    Plugin.Logger.LogDebug($"[{nameof(ArchipelagoModifierManagerClientComponent)}] Level deselected");
+    LogTo.Debug("Level deselected");
     ReturnPreviewModifiersToQueue();
   }
 
@@ -45,7 +45,7 @@ internal sealed class ArchipelagoModifierManagerClientComponent
 
   internal void AddModifierToQueue(string modifierUid)
   {
-    Plugin.Logger.LogInfo($"[{nameof(ArchipelagoModifierManagerClientComponent)}] Adding {modifierUid} to queue");
+    LogTo.Information($"Adding {modifierUid} to queue");
     _modifierQueue.Add(modifierUid);
   }
 
@@ -58,37 +58,27 @@ internal sealed class ArchipelagoModifierManagerClientComponent
       {
         if (!ModifierRegistry.TryGetModifier(uid, out IModifier modifier))
         {
-          Plugin.Logger.LogWarning(
-            $"[{nameof(ArchipelagoModifierManagerClientComponent)}] Cannot add unregistered modifier {uid} to chosen"
-          );
+          LogTo.Warning($"Cannot add unregistered modifier {uid} to chosen");
           continue;
         }
 
         if (ModifierRegistry.Compatible(modifier, level, _chosenModifiers))
         {
-          Plugin.Logger.LogDebug(
-            $"[{nameof(ArchipelagoModifierManagerClientComponent)}] Trap {modifier.Uid} compatible with chosen modifiers"
-          );
+          LogTo.Debug($"Trap {modifier.Uid} compatible with chosen modifiers");
           addedTraps++;
           TryAddModifier(uid);
         }
         else
         {
-          Plugin.Logger.LogDebug(
-            $"[{nameof(ArchipelagoModifierManagerClientComponent)}] Trap {modifier.Uid} not compatible with chosen modifiers"
-          );
+          LogTo.Debug($"Trap {modifier.Uid} not compatible with chosen modifiers");
         }
       }
       return addedTraps;
     }
 
-    Plugin.Logger.LogDebug(
-      $"[{nameof(ArchipelagoModifierManagerClientComponent)}] Attempting to add sticky modifiers {_stickyModifiers.Join()}"
-    );
+    LogTo.Debug($"Attempting to add sticky modifiers {_stickyModifiers.Join()}");
     _stickyActivatedCount = TryApplyModifiers(_stickyModifiers);
-    Plugin.Logger.LogDebug(
-      $"[{nameof(ArchipelagoModifierManagerClientComponent)}] Attempting to add traps in queue {_modifierQueue.Join()}"
-    );
+    LogTo.Debug($"Attempting to add traps in queue {_modifierQueue.Join()}");
     TryApplyModifiers(_modifierQueue);
   }
 
@@ -125,9 +115,7 @@ internal sealed class ArchipelagoModifierManagerClientComponent
 
   internal void ClearAllActiveModifiersAndUpdateRemoteModifierClears()
   {
-    Plugin.Logger.LogInfo(
-      $"[{nameof(ArchipelagoModifierManagerClientComponent)}] Updating remote modifier clear cache..."
-    );
+    LogTo.Information("Updating remote modifier clear cache...");
     // have to clone otherwise by the time this fires _activeModifiers will be empty...
     IEnumerable<IModifier> currentlyActiveTraps = _activeModifiers.ToList();
     Task.Run(() => Plugin.StoryClient.TrapItemProcessorComponent.UpdateRemoteModifierClears(currentlyActiveTraps));
@@ -145,15 +133,11 @@ internal sealed class ArchipelagoModifierManagerClientComponent
 
       if (_stickyModifiers.Contains(uid))
       {
-        Plugin.Logger.LogDebug(
-          $"[{nameof(ArchipelagoModifierManagerClientComponent)}] Not returning sticky modifier {uid} (idx {index})."
-        );
+        LogTo.Debug($"Not returning sticky modifier {uid} (idx {index}).");
         continue;
       }
 
-      Plugin.Logger.LogDebug(
-        $"[{nameof(ArchipelagoModifierManagerClientComponent)}] Returning modifier {uid} to index {index}."
-      );
+      LogTo.Debug($"Returning modifier {uid} to index {index}.");
       _modifierQueue.Insert(index, uid);
     }
     _modifierAndIndexPairs.Clear();
@@ -194,9 +178,7 @@ internal sealed class ArchipelagoModifierManagerClientComponent
       if (_stickyModifiers.Contains(modifier.Uid))
       {
         // this is a sticky trap, don't add it to _modifierAndIndexPairs
-        Plugin.Logger.LogDebug(
-          $"[{nameof(ArchipelagoModifierManagerClientComponent)}] Not adding sticky trap {modifier.Uid} to modifier and index pairs"
-        );
+        LogTo.Debug($"Not adding sticky trap {modifier.Uid} to modifier and index pairs");
         _modifierQueue.RemoveAt(matchIndexes[i]);
         continue;
       }

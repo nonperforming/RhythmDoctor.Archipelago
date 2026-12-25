@@ -139,7 +139,7 @@ internal static class LogData
     sb.AppendLine("--- Color Palette").AppendLine(string.Join('\n', data.colorPalette));
     sb.AppendLine("-----");
 
-    Plugin.Logger.LogDebug(sb.ToString());
+    LogTo.Debug(sb.ToString());
   }
 }
 #endif
