@@ -56,26 +56,30 @@ internal class StoryLevelItemProcessorClientComponent : ItemProcessorClientCompo
       // TODO: set level rank for each of the 12 stages to cleared
       //   Plugin.Logger.LogInfo($"[{nameof(StoryLevelItemProcessorClientComponent)}] Handling Rhythm Weightlifter");
 
-      // Rhythm Weightlifter is a special case in that it has 12 stages inside its level.
-      // As the stages can only be played sequentially, and we don't have any specific Rank locations,
-      //  we can take a shortcut and just set the last level unlocked to the number of
-      //  Weightlifter locations we have cleared.
-      for (int i = _session.Locations.AllLocationsChecked.Count; i >= 0; i--)
+      // As higher stage IDs are ordered highest (sequentially for 1-10, then 11-12 which was added later on),
+      // and we don't have any specific Rank locations, we can take a shortcut and just set the last level unlocked
+      // to the last Weightlifter location sent.
+      // Note we can't simply pick the highest location because of other players potentially running !collect, which
+      // has the potential to skip over levels.
+      IEnumerable<int> weightlifterClearedStages = _session
+        .Locations.AllLocationsChecked.Where(id => Bindings.RhythmWeightlifterStageToLocationID.Contains(id))
+        .Select(id => Bindings.RhythmWeightlifterStageToLocationID.IndexOf(id) + 1);
+
+      int lastClearedStage = 0;
+      foreach (int clearedStage in weightlifterClearedStages)
       {
-        long locationId = _session.Locations.AllLocationsChecked[i];
-
-        // check this is Weightlifter location
-        int weightlifterStagesCleared = Bindings.RhythmWeightlifterStageToLocationID.IndexOf(locationId) + 1;
-        if (weightlifterStagesCleared == 0)
+        if (lastClearedStage + 1 == clearedStage)
+        {
+          lastClearedStage++;
           continue;
+        }
 
-        LogTo.Information($"Unlocking Rhythm Weightlifter stages up to stage {weightlifterStagesCleared}");
-        Persistence.SetRhythmWeightlifterLastLevelUnlocked(weightlifterStagesCleared);
-        return;
+        LogTo.Information($"Next cleared stage is non-consecutive: {lastClearedStage} to {clearedStage}");
+        break;
       }
 
-      // nothing cleared.
-      LogTo.Information("Couldn't find any Rhythm Weightlifter locations");
+      LogTo.Information($"Setting Weightlifter cleared up to {lastClearedStage}");
+      Persistence.SetRhythmWeightlifterLastLevelUnlocked(lastClearedStage);
       return;
     }
 
