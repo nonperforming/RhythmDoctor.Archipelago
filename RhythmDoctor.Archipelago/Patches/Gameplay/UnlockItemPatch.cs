@@ -410,7 +410,7 @@ internal static class UnlockItemPatch
     // Remove the tarp covering the Rhythm Weightlifter cab if it's unlocked and in day mode
     bool shouldBeLocked =
       Persistence.GetLevelRank(Level.RhythmWeightlifter) != Rank.NotAvailable
-      && __instance.currentDifficulty == Difficulty.Normal;
+      && __instance.currentDifficulty != Difficulty.Normal;
     // Near the end of scnLevelSelect.UpdateCharacters():
     // TODO: Consider using reverse transpiler
     __instance.rwCabinetTarp.SetActive(shouldBeLocked);
